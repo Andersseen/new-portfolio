@@ -1,12 +1,15 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
   HostListener,
   computed,
+  afterNextRender,
   inject,
   output,
   signal,
 } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import {
   VoltButton,
   VoltDropdownMenu,
@@ -15,6 +18,7 @@ import {
   VoltDropdownMenuSeparator,
   VoltDropdownMenuTrigger,
 } from '@voltui/components';
+import { filter } from 'rxjs';
 import { LmnChevronDownIcon } from 'lumen-icons/chevron-down';
 import { LmnGlobeAltIcon } from 'lumen-icons/globe-alt';
 import { LmnMoonIcon } from 'lumen-icons/moon';
@@ -74,7 +78,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
           <volt-button
             variant="outline"
             size="sm"
-            class="language-trigger"
+            class="language-trigger h-control-dense!"
             [voltDropdownMenu]="languageMenu"
             placement="bottom-end"
             data-testid="language-trigger"
@@ -146,8 +150,26 @@ export class Navbar {
       : 'bg-transparent border-transparent shadow-none py-4',
   );
 
+  constructor() {
+    // A locale switch navigates and the page can jump without any `scroll` event, which used
+    // to leave the bar in its transparent top-of-page state over scrolled content.
+    afterNextRender(() => this.onScroll());
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.onScroll();
+        if (typeof window === 'undefined') return;
+        requestAnimationFrame(() => this.onScroll());
+        window.setTimeout(() => this.onScroll(), 400);
+      });
+  }
+
   @HostListener('window:scroll')
   protected onScroll(): void {
+    if (typeof window === 'undefined') return;
     this.scrolled.set(window.scrollY > 20);
   }
 

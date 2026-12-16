@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  computed,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
 import { LmnCloudIcon } from 'lumen-icons/cloud';
 import { LmnCodeBracketIcon } from 'lumen-icons/code-bracket';
@@ -219,6 +227,8 @@ type Category = 'projects' | 'templates' | 'games';
 })
 export class ModalDetails {
   readonly item = input.required<PortfolioItem>();
+  /** Emitted once the body has rendered, so the dialog can drop its busy state. */
+  readonly ready = output<void>();
 
   protected readonly projects = computed(() => (this.item().details ?? []) as ProjectDetail[]);
   protected readonly categories = computed(
@@ -241,6 +251,10 @@ export class ModalDetails {
   protected readonly visibleCommunity = computed(() =>
     this.community().items.filter((entry) => entry.category === this.category()),
   );
+
+  constructor() {
+    afterNextRender(() => this.ready.emit());
+  }
 
   private static readonly ACCENTS = [
     'bg-primary/12 text-primary',
