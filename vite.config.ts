@@ -25,9 +25,9 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     analog({
       ssr: true,
-      nitro: { preset: 'vercel' },
+      nitro: { preset: 'cloudflare_module' },
       // The whole site is static: one HTML file per locale, built once.
-      prerender: { routes: ['/', '/es', '/uk'] },
+      prerender: { routes: ['/', '/es', '/uk', '/404'] },
     }),
   ],
   test: {

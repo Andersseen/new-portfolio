@@ -1,5 +1,4 @@
 import { createError, defineEventHandler, readBody, setResponseStatus } from 'h3';
-import { Resend } from 'resend';
 
 const escapeHtml = (value: string): string =>
   value
@@ -46,12 +45,15 @@ export default defineEventHandler(async (event) => {
   if (message.length > 5000) return fail(400, 'Message must be between 1 and 5000 characters');
 
   try {
-    const { data, error } = await new Resend(apiKey).emails.send({
-      from: 'Portfolio Contact <onboarding@resend.dev>',
-      to: ['andriipap01@gmail.com'],
-      subject: `New Contact from ${escapeHtml(name)}`,
-      replyTo: email,
-      html: `
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Portfolio Contact <onboarding@resend.dev>',
+        to: ['andriipap01@gmail.com'],
+        subject: `New Contact from ${escapeHtml(name)}`,
+        reply_to: email,
+        html: `
         <div style="font-family: sans-serif; padding: 20px; color: #333;">
           <h2 style="color: #000;">New Contact Message</h2>
           <p><strong>Name:</strong> ${escapeHtml(name)}</p>
@@ -61,13 +63,15 @@ export default defineEventHandler(async (event) => {
           </div>
         </div>
       `,
+      }),
     });
+    const result = (await response.json().catch(() => ({}))) as { id?: string; message?: string };
 
-    if (error) {
-      console.error('Resend Error:', error);
-      return fail(500, error.message);
+    if (!response.ok) {
+      console.error('Resend Error:', result);
+      return fail(500, result.message ?? 'Email provider error');
     }
-    return { message: 'Email sent successfully', id: data?.id };
+    return { message: 'Email sent successfully', id: result.id };
   } catch (error) {
     console.error('Server Error:', error);
     throw createError({ statusCode: 500, statusMessage: 'Internal Server Error' });

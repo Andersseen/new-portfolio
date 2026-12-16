@@ -4,10 +4,12 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && cp dist/analog/public/404/index.html dist/analog/public/404.html",
     "check:i18n": "node scripts/glossa.mjs check",
     "check": "pnpm run check:i18n && pnpm run typecheck",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "cf:preview": "pnpm build && wrangler dev",
+    "cf:deploy": "pnpm build && wrangler deploy",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -43,8 +45,6 @@
     "h3": "^1.15.4",
     "idb": "^7.1.1",
     "lumen-icons": "^0.3.1",
-    "resend": "^6.6.0",
-    "rss-parser": "^3.13.0",
     "rxjs": "^7.8.2",
     "swapy": "^1.0.5",
     "tailwindcss": "^4.1.17",
@@ -61,6 +61,7 @@
     "@vitest/ui": "^4.1.10",
     "jsdom": "^29.1.1",
     "vite": "^8.4.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.174.0"
   }
 }
