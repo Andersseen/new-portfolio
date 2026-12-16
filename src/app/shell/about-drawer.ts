@@ -59,7 +59,7 @@ interface AboutDetails {
       aria-modal="true"
       aria-labelledby="about-drawer-title"
       class="bg-surface border-border fixed right-0 bottom-0 left-0 z-61 flex max-h-[85vh] flex-col overflow-hidden rounded-t-[2.5rem] border-t shadow-[0_-10px_40px_rgba(0,0,0,0.15)]"
-      style="transform: translateY(100%)"
+      style="visibility: hidden"
     >
       <div class="border-border flex shrink-0 items-center justify-center border-b py-2">
         <volt-button #closeButton variant="ghost" (click)="requestClose()">
@@ -217,23 +217,23 @@ export class AboutDrawer implements OnDestroy {
     this.closed.emit();
   }
 
+  /**
+   * Slides the sheet (and fades the backdrop) with Angular Movement. The engine composes its
+   * own `y` keyframe, so the sheet is moved by its pixel height rather than a raw `transform`.
+   */
   private async slide(open: boolean): Promise<void> {
     const sheet = this.sheet().nativeElement;
     const backdrop = this.backdrop().nativeElement;
-    const [from, to] = open ? ['100%', '0%'] : ['0%', '100%'];
-    const options = { duration: SLIDE_MS, easing: EASING };
+    const distance = sheet.offsetHeight;
+    const options = { duration: open ? SLIDE_MS : SLIDE_MS * 0.8, easing: EASING };
 
-    // Commit the end state whether or not the animation runs (reduced motion skips it).
-    const finish = () => {
-      sheet.style.transform = `translateY(${to})`;
-      backdrop.style.opacity = open ? '1' : '0';
-    };
-    this.animator.animate(backdrop, { opacity: [open ? 0 : 1, open ? 1 : 0] }, options);
-    await this.animator.animate(
-      sheet,
-      { transform: [`translateY(${from})`, `translateY(${to})`] },
-      options,
-    )?.finished;
-    finish();
+    sheet.style.visibility = 'visible';
+    this.animator.animate(backdrop, { opacity: open ? [0, 1] : [1, 0] }, options);
+    await this.animator.animate(sheet, { y: open ? [distance, 0] : [0, distance] }, options)
+      ?.finished;
+
+    // Commit the end state whether or not the animation ran (reduced motion skips it).
+    sheet.style.transform = open ? 'none' : `translateY(${distance}px)`;
+    backdrop.style.opacity = open ? '1' : '0';
   }
 }

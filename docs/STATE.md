@@ -26,6 +26,13 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## Recently completed (last few cycles)
 
+- **UI polish (`fix/ui-polish`)**: navbar language trigger, randomize and theme buttons share
+  one height (`h-control-dense`); modal bodies load through `@defer` and show a per-type
+  `ModalSkeleton` (Volt `VoltSkeleton`, `aria-busy`, no pulse under reduced motion); the about
+  drawer now really animates with `MoveAnimator` (the raw `transform` keyframe was ignored by
+  the engine — use `y` in px); the navbar re-syncs its scrolled state after every navigation so
+  a language switch no longer leaves it transparent over scrolled content.
+
 - **Agentyx agent harness**: `.agentyx.json` + lock (Agentyx 0.24.0) installs
   37 Skills each for Claude Code (`.claude/skills`) and Codex
   (`.agents/skills`), plus context7/playwright MCP (`.mcp.json`,

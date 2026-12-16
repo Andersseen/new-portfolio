@@ -20,6 +20,7 @@ import { LmnXMarkIcon } from 'lumen-icons/x-mark';
 import type { PortfolioItem } from '../data/portfolio.types';
 import { injectAppI18n } from '../i18n/inject';
 import { ModalDetails } from './modal-details';
+import { ModalSkeleton } from './modal-skeleton';
 import { ModalService } from './modal.service';
 
 /** Duration of the fly animation in ms. */
@@ -52,7 +53,7 @@ const px = (box: Box) => ({
 @Component({
   selector: 'app-portfolio-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ModalDetails, VoltButton, LmnXMarkIcon],
+  imports: [ModalDetails, ModalSkeleton, VoltButton, LmnXMarkIcon],
   template: `
     <!-- Backdrop: pointer-only dismissal; keyboard users have Escape and the close button. -->
     <div
@@ -105,8 +106,15 @@ const px = (box: Box) => ({
         [style.opacity]="showContent() ? 1 : 0"
         [style.transition]="'opacity ' + contentFade + 'ms ease'"
         [style.pointer-events]="modal.phase() === 'open' ? 'auto' : 'none'"
+        [attr.aria-busy]="loaded() ? null : 'true'"
       >
-        <app-modal-details [item]="item()" />
+        @defer (on immediate; prefetch on immediate) {
+          <app-modal-details [item]="item()" (ready)="loaded.set(true)" />
+        } @placeholder {
+          <app-modal-skeleton [type]="item().type" />
+        } @loading {
+          <app-modal-skeleton [type]="item().type" />
+        }
       </div>
     </div>
   `,
@@ -117,6 +125,7 @@ export class PortfolioModal implements OnDestroy {
   protected readonly modal = inject(ModalService);
   protected readonly i18n = injectAppI18n();
   protected readonly showContent = signal(false);
+  protected readonly loaded = signal(false);
   protected readonly contentFade = CONTENT_FADE;
 
   private readonly document = inject(DOCUMENT);
