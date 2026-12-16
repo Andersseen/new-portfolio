@@ -1,0 +1,4 @@
+/ua /uk 301
+/ua/* /uk/:splat 301
+/en / 301
+/en/* /:splat 301
