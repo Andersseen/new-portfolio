@@ -15,6 +15,8 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { MoveInViewDirective } from 'angular-movement';
+
 import { loadOrder, saveOrder } from '../data/order-store';
 import type { PortfolioItem } from '../data/portfolio.types';
 import { PortfolioCard } from './portfolio-card';
@@ -46,7 +48,7 @@ interface SwapyInstance {
 @Component({
   selector: 'app-portfolio-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PortfolioCard, PortfolioModal],
+  imports: [PortfolioCard, PortfolioModal, MoveInViewDirective],
   template: `
     <div
       #container
@@ -58,6 +60,10 @@ interface SwapyInstance {
         <div
           [attr.data-swapy-slot]="item.id"
           [attr.and-layout]="span(i)"
+          moveInView="fade-up"
+          [moveInViewOnce]="true"
+          [moveDelay]="(i % 3) * 70"
+          [moveDuration]="650"
           [style.opacity]="modal.isCardHidden(item.id) ? 0 : null"
           [style.pointer-events]="modal.isCardHidden(item.id) ? 'none' : null"
         >

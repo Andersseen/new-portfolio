@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MOVEMENT_STABLE_DIRECTIVES } from 'angular-movement';
 import { VoltBadge } from '@voltui/components';
+import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
 import { LmnAtSymbolIcon } from 'lumen-icons/at-symbol';
 import { LmnFolderOpenIcon } from 'lumen-icons/folder-open';
 import { LmnNewspaperIcon } from 'lumen-icons/newspaper';
@@ -43,6 +44,7 @@ const TILE: Record<Accent, string> = {
     CardContent,
     VoltBadge,
     ...MOVEMENT_STABLE_DIRECTIVES,
+    LmnArrowUpRightIcon,
     LmnAtSymbolIcon,
     LmnFolderOpenIcon,
     LmnNewspaperIcon,
@@ -58,7 +60,7 @@ const TILE: Record<Accent, string> = {
       type="button"
 
       [attr.data-testid]="'portfolio-card-' + item().id"
-      class="focus-visible:ring-ring focus-visible:ring-offset-background h-full w-full cursor-pointer rounded-3xl text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      class="group/open focus-visible:ring-ring focus-visible:ring-offset-background h-full w-full cursor-pointer rounded-3xl text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       (click)="select.emit($event.currentTarget)"
     >
       <div
@@ -105,6 +107,13 @@ const TILE: Record<Accent, string> = {
             @if (badge(); as label) {
               <volt-badge variant="secondary">{{ label }}</volt-badge>
             }
+            <!-- Affordance: the tile opens. Decorative; the button itself carries the name. -->
+            <span
+              aria-hidden="true"
+              class="bg-muted flex size-8 shrink-0 -translate-x-1 translate-y-1 items-center justify-center rounded-full text-foreground opacity-0 transition duration-300 group-hover/open:translate-x-0 group-hover/open:translate-y-0 group-hover/open:opacity-100 group-focus-visible/open:translate-x-0 group-focus-visible/open:translate-y-0 group-focus-visible/open:opacity-100 motion-reduce:transition-none"
+            >
+              <lmn-arrow-up-right [size]="16" />
+            </span>
           </div>
 
           <p class="line-clamp-2 text-sm leading-relaxed text-muted-foreground">

@@ -17,6 +17,18 @@
   --font-heading: 'Outfit', system-ui, sans-serif;
 }
 
+/*
+ * Volt mixes `card`, `border` and `input` in oklch. The palette tokens are neutral-ish, so the
+ * mix lands on an achromatic colour whose hue is `none` and browsers paint that as hue 0 (a
+ * faint maroon). Re-declare them without the oklch interpolation so surfaces and hairlines
+ * keep the palette's own tint.
+ */
+@theme inline {
+  --color-card: var(--surface);
+  --color-border: color-mix(in oklab, var(--border), var(--foreground) var(--volt-border-emphasis));
+  --color-input: color-mix(in oklab, var(--input), var(--foreground) var(--volt-border-emphasis));
+}
+
 :root[data-theme='light'][data-color] {
   --background: oklab(0.95 0 0);
   --foreground: oklab(0.21 0 0);

@@ -5,6 +5,7 @@ import {
   ElementRef,
   PLATFORM_ID,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -13,10 +14,16 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { VoltButton } from '@voltui/components';
+import { VoltButton, VoltSpinner } from '@voltui/components';
+import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
 import { LmnCheckIcon } from 'lumen-icons/check';
+import { LmnCheckCircleIcon } from 'lumen-icons/check-circle';
+import { LmnEnvelopeIcon } from 'lumen-icons/envelope';
+import { LmnExclamationCircleIcon } from 'lumen-icons/exclamation-circle';
 import { LmnGithubIcon } from 'lumen-icons/github';
+import { LmnPaperAirplaneIcon } from 'lumen-icons/paper-airplane';
 import { LmnRssIcon } from 'lumen-icons/rss';
+import { LmnUserIcon } from 'lumen-icons/user';
 
 import type { SocialLink } from '../data/portfolio.types';
 import { injectAppI18n } from '../i18n/inject';
@@ -32,93 +39,178 @@ interface Globe {
 @Component({
   selector: 'app-social-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, VoltButton, LmnCheckIcon, LmnGithubIcon, LmnRssIcon],
+  imports: [
+    FormsModule,
+    VoltButton,
+    VoltSpinner,
+    LmnArrowUpRightIcon,
+    LmnCheckIcon,
+    LmnCheckCircleIcon,
+    LmnEnvelopeIcon,
+    LmnExclamationCircleIcon,
+    LmnGithubIcon,
+    LmnPaperAirplaneIcon,
+    LmnRssIcon,
+    LmnUserIcon,
+  ],
   template: `
-    <div class="flex flex-col gap-8 md:flex-row">
-      <div class="order-2 flex shrink-0 flex-col items-center gap-4 md:order-1 md:w-2/5">
-        <div
-          class="flex size-[260px] items-center justify-center overflow-hidden rounded-full"
-          style="clip-path: inset(0 round 50%)"
-          aria-hidden="true"
-        >
-          <canvas #globe class="block size-[340px] opacity-90"></canvas>
+    <div class="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
+      <!-- Left: the globe and where else to find me. -->
+      <div class="order-2 flex min-w-0 flex-col items-center gap-6 md:order-1" data-reveal>
+        <div class="relative flex size-[240px] shrink-0 items-center justify-center sm:size-[260px]">
+          <span
+            aria-hidden="true"
+            class="bg-primary/15 absolute inset-2 rounded-full blur-2xl"
+          ></span>
+          <div
+            class="ring-border relative flex size-full items-center justify-center overflow-hidden rounded-full ring-1"
+            style="clip-path: inset(0 round 50%)"
+            aria-hidden="true"
+          >
+            <canvas #globe class="block size-[340px] max-w-none opacity-90"></canvas>
+          </div>
         </div>
-        <ul class="flex flex-wrap justify-center gap-3">
+
+        <ul class="grid w-full max-w-sm grid-cols-2 gap-2.5">
           @for (link of links(); track link.url) {
             <li>
               <a
                 [href]="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                [attr.aria-label]="link.label"
-                class="bg-muted hover:bg-border text-foreground flex size-11 items-center justify-center rounded-full transition-colors"
+                class="group bg-muted hover:bg-border focus-visible:ring-ring flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-foreground transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
-                @switch (link.icon) {
-                  @case ('github') {
-                    <lmn-github [size]="20" />
+                <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
+                  @switch (link.icon) {
+                    @case ('github') {
+                      <lmn-github [size]="20" />
+                    }
+                    @case ('blog') {
+                      <lmn-rss [size]="20" />
+                    }
+                    @default {
+                      <!-- Brand glyph painted with the text colour through a mask. -->
+                      <span
+                        class="block size-5 bg-current"
+                        [style.mask]="brandMask(link.icon)"
+                        [style.-webkit-mask]="brandMask(link.icon)"
+                      ></span>
+                    }
                   }
-                  @case ('blog') {
-                    <lmn-rss [size]="20" />
-                  }
-                  @default {
-                    <img
-                      [src]="'https://cdn.simpleicons.org/' + link.icon + '/currentColor'"
-                      alt=""
-                      width="20"
-                      height="20"
-                    />
-                  }
-                }
+                </span>
+                <span class="min-w-0 flex-1 truncate">{{ link.label }}</span>
+                <lmn-arrow-up-right
+                  [size]="14"
+                  class="text-muted-foreground shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                />
               </a>
             </li>
           }
         </ul>
       </div>
 
+      <!-- Right: the contact form. -->
       <form
-        class="order-1 flex flex-1 flex-col gap-4 md:order-2"
+        class="order-1 flex min-w-0 flex-col gap-5 md:order-2"
         data-testid="social-contact-form"
+        [attr.aria-busy]="status() === 'loading' ? 'true' : null"
         (ngSubmit)="submit()"
       >
         @for (field of fields; track field.name) {
-          <label class="flex flex-col gap-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            {{ i18n.t(field.label) }}
-            @if (field.name === 'message') {
-              <textarea
-                [name]="field.name"
-                [attr.name]="field.name"
-                [(ngModel)]="model[field.name]"
-                required
-                maxlength="5000"
-                rows="4"
-                class="border-border bg-background focus-visible:ring-ring w-full resize-none rounded-lg border px-4 py-3 text-base font-normal tracking-normal text-foreground normal-case focus-visible:ring-2 focus-visible:outline-none"
-              ></textarea>
-            } @else {
-              <input
-                [name]="field.name"
-                [attr.name]="field.name"
-                [type]="field.type"
-                [autocomplete]="field.name"
-                [(ngModel)]="model[field.name]"
-                required
-                [maxlength]="field.name === 'email' ? 254 : 100"
-                class="border-border bg-background focus-visible:ring-ring w-full rounded-lg border px-4 py-3 text-base font-normal tracking-normal text-foreground normal-case focus-visible:ring-2 focus-visible:outline-none"
-              />
-            }
-          </label>
+          <div class="flex flex-col gap-2" data-reveal>
+            <label [for]="'contact-' + field.name" class="flex items-baseline justify-between text-sm font-semibold text-foreground">
+              {{ i18n.t(field.label) }}
+              @if (field.name === 'message') {
+                <span class="text-xs font-normal text-muted-foreground tabular-nums" aria-hidden="true">
+                  {{ model['message'].length }}/5000
+                </span>
+              }
+            </label>
+            <div class="relative">
+              @if (field.name === 'message') {
+                <textarea
+                  [id]="'contact-' + field.name"
+                  [name]="field.name"
+                  [attr.name]="field.name"
+                  [(ngModel)]="model[field.name]"
+                  required
+                  maxlength="5000"
+                  rows="5"
+                  [disabled]="locked()"
+                  [class]="control + ' min-h-32 resize-none py-3'"
+                ></textarea>
+              } @else {
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted-foreground"
+                >
+                  @if (field.name === 'email') {
+                    <lmn-envelope [size]="16" />
+                  } @else {
+                    <lmn-user [size]="16" />
+                  }
+                </span>
+                <input
+                  [id]="'contact-' + field.name"
+                  [name]="field.name"
+                  [attr.name]="field.name"
+                  [type]="field.type"
+                  [autocomplete]="field.name"
+                  [(ngModel)]="model[field.name]"
+                  required
+                  [maxlength]="field.name === 'email' ? 254 : 100"
+                  [disabled]="locked()"
+                  [class]="control + ' h-12 pl-10'"
+                />
+              }
+            </div>
+          </div>
         }
+
+        <div aria-live="polite" aria-atomic="true" data-testid="social-contact-error">
+          @if (status() === 'error') {
+            <p
+              class="border-error/40 bg-error/10 flex items-start gap-2.5 rounded-xl border p-3 text-sm text-foreground"
+            >
+              <lmn-exclamation-circle [size]="20" class="text-error mt-px shrink-0" />
+              {{ errorMessage() }}
+            </p>
+          } @else if (status() === 'success') {
+            <p
+              class="border-success/40 bg-success/10 flex items-start gap-2.5 rounded-xl border p-3 text-sm text-foreground"
+            >
+              <lmn-check-circle [size]="20" class="text-success mt-px shrink-0" />
+              {{ i18n.t('contact.sent') }}
+            </p>
+          }
+        </div>
 
         <volt-button
           type="submit"
+          size="lg"
           class="w-full"
+          data-reveal
           [disabled]="status() === 'loading' || status() === 'success'"
         >
+          <span slot="leading" class="flex items-center" aria-hidden="true">
+            @switch (status()) {
+              @case ('loading') {
+                <volt-spinner size="sm" />
+              }
+              @case ('success') {
+                <lmn-check [size]="20" />
+              }
+              @default {
+                <lmn-paper-airplane [size]="16" />
+              }
+            }
+          </span>
           @switch (status()) {
             @case ('loading') {
               {{ i18n.t('contact.sending') }}
             }
             @case ('success') {
-              <lmn-check [size]="20" /> {{ i18n.t('contact.sent') }}
+              {{ i18n.t('contact.sent') }}
             }
             @case ('error') {
               {{ i18n.t('contact.retry') }}
@@ -128,14 +220,6 @@ interface Globe {
             }
           }
         </volt-button>
-
-        <div aria-live="polite" aria-atomic="true" data-testid="social-contact-error">
-          @if (status() === 'error') {
-            <p class="bg-danger/10 border-danger/20 text-danger rounded-lg border p-3 text-sm">
-              {{ errorMessage() }}
-            </p>
-          }
-        </div>
       </form>
     </div>
   `,
@@ -152,6 +236,13 @@ export class SocialPanel implements OnDestroy {
     { name: 'email', type: 'email', label: 'contact.emailLabel' },
     { name: 'message', type: 'textarea', label: 'contact.messageLabel' },
   ] as const;
+
+  /** Shared field styling: a soft well that lifts and rings on focus, and turns red once touched and invalid. */
+  protected readonly control =
+    'border-border bg-muted/50 hover:border-input focus-visible:border-ring focus-visible:ring-ring/40 user-invalid:border-error user-invalid:focus-visible:ring-error/40 block w-full rounded-xl border px-4 text-base text-foreground transition focus-visible:ring-4 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
+
+  /** The form is read-only while sending and once sent. */
+  protected readonly locked = computed(() => this.status() === 'loading' || this.status() === 'success');
 
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly theme = inject(ThemeService);
@@ -201,6 +292,10 @@ export class SocialPanel implements OnDestroy {
 
   ngOnDestroy(): void {
     this.globe?.destroy();
+  }
+
+  protected brandMask(icon: string): string {
+    return `url(https://cdn.simpleicons.org/${icon}) center / contain no-repeat`;
   }
 
   protected async submit(): Promise<void> {

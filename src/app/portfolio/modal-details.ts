@@ -1,12 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   afterNextRender,
   computed,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { MoveAnimator } from 'angular-movement';
 import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
 import { LmnCloudIcon } from 'lumen-icons/cloud';
 import { LmnCodeBracketIcon } from 'lumen-icons/code-bracket';
@@ -47,15 +51,19 @@ type Category = 'projects' | 'templates' | 'games';
       @case ('projects') {
         <ul class="flex flex-col gap-4">
           @for (project of projects(); track project.title) {
-            <li class="bg-muted flex flex-col gap-4 rounded-2xl p-4 sm:flex-row">
-              <img
-                [src]="project.image.src"
-                [width]="project.image.width"
-                [height]="project.image.height"
-                [alt]="project.image.alt"
-                loading="lazy"
-                class="aspect-[16/10] w-full rounded-xl object-cover sm:w-1/3"
-              />
+            <li data-reveal class="bg-muted flex flex-col gap-4 rounded-2xl p-4 sm:flex-row">
+              <!-- The wrapper holds the image's place (and a tint) until the file arrives. -->
+              <div class="bg-border/60 aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl sm:w-1/3">
+                <img
+                  [src]="project.image.src"
+                  [width]="project.image.width"
+                  [height]="project.image.height"
+                  [alt]="project.image.alt"
+                  loading="lazy"
+                  class="size-full object-cover opacity-0 transition-opacity duration-500"
+                  (load)="imageLoaded($event)"
+                />
+              </div>
               <div class="flex min-w-0 flex-1 flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <a
@@ -85,7 +93,7 @@ type Category = 'projects' | 'templates' | 'games';
       @case ('stack') {
         <div class="flex flex-col gap-6">
           @for (category of categories(); track category.name) {
-            <section>
+            <section data-reveal>
               <h3 class="mb-3 text-sm font-semibold tracking-wide text-foreground uppercase">
                 {{ category.name }}
               </h3>
@@ -111,7 +119,7 @@ type Category = 'projects' | 'templates' | 'games';
       @case ('services') {
         <ul class="grid gap-4 sm:grid-cols-2">
           @for (service of services(); track service.text; let i = $index) {
-            <li class="bg-muted flex flex-col gap-3 rounded-2xl p-5">
+            <li data-reveal class="bg-muted flex flex-col gap-3 rounded-2xl p-5">
               <span
                 aria-hidden="true"
                 class="flex size-12 items-center justify-center rounded-xl"
@@ -152,7 +160,7 @@ type Category = 'projects' | 'templates' | 'games';
                     : 'bg-muted text-foreground hover:bg-border'
                 "
                 [attr.aria-selected]="category() === tab.id"
-                (click)="category.set(tab.id)"
+                (click)="selectTab(tab.id)"
               >
                 {{ tab.label }}
               </button>
@@ -160,7 +168,7 @@ type Category = 'projects' | 'templates' | 'games';
           </div>
           <ul class="flex flex-col gap-3" role="tabpanel">
             @for (entry of visibleCommunity(); track entry.organization) {
-              <li class="bg-muted flex flex-col gap-2 rounded-2xl p-4">
+              <li data-reveal class="bg-muted flex flex-col gap-2 rounded-2xl p-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 class="text-base font-semibold text-foreground">{{ entry.organization }}</h3>
                   <span class="text-xs font-semibold text-muted-foreground">{{ entry.role }}</span>
@@ -195,6 +203,7 @@ type Category = 'projects' | 'templates' | 'games';
         <div class="flex flex-col gap-3">
           @for (article of articles().articles; track article.title) {
             <a
+              data-reveal
               [href]="article.url"
               target="_blank"
               rel="noopener noreferrer"
@@ -252,8 +261,38 @@ export class ModalDetails {
     this.community().items.filter((entry) => entry.category === this.category()),
   );
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly animator = inject(MoveAnimator);
+
   constructor() {
-    afterNextRender(() => this.ready.emit());
+    afterNextRender(() => {
+      this.ready.emit();
+      this.reveal();
+    });
+  }
+
+  private readonly injector = inject(Injector);
+
+  protected selectTab(id: Category): void {
+    if (this.category() === id) return;
+    this.category.set(id);
+    afterNextRender(() => this.reveal(), { injector: this.injector });
+  }
+
+  protected imageLoaded(event: Event): void {
+    (event.target as HTMLElement).classList.remove('opacity-0');
+  }
+
+  /** The details rise into place one after another (a no-op under reduced motion). */
+  private reveal(): void {
+    const items = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-reveal]');
+    items.forEach((el, index) => {
+      this.animator.animate(
+        el,
+        { opacity: [0, 1], y: [14, 0] },
+        { duration: 420, delay: Math.min(index, 8) * 45, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    });
   }
 
   private static readonly ACCENTS = [

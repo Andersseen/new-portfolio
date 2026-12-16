@@ -6,7 +6,7 @@
 > update "In progress", add discoveries to "Known issues". Keep it short —
 > delete stale entries instead of letting them pile up. Update the date below.
 
-**Last updated:** 2026-12-16 · **Branch state:** `feature/analog-migration` (uncommitted) — migration from Astro to AnalogJS
+**Last updated:** 2026-12-16 · **Branch state:** `fix/ui-polish-2` — second UI polish pass on top of the AnalogJS migration
 
 ## Status: 🚧 Migration to AnalogJS nearly complete
 
@@ -25,6 +25,29 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 7.x (merge, verify production, rename the repo).
 
 ## Recently completed (last few cycles)
+
+- **UI polish 2 (`fix/ui-polish-2`, OpenSpec `ui-polish-2`)** — verified against the production
+  build (`pnpm build` + `wrangler dev`) with CPU/network throttling and a held-back details chunk:
+  - Skeleton: it was inside a wrapper with `opacity: 0` until the fly animation finished, so it
+    was never visible. The wrapper no longer gates it; `@placeholder (minimum 420ms)` keeps it up
+    for the flight. Shapes now exist for every tile type (incl. social/design).
+  - Maroon tint: Volt declares `--color-card`/`--color-border`/`--color-input` with
+    `color-mix(in oklch, ...)`; near-neutral palettes give hue `none`, painted as hue 0 (red).
+    Re-declared in `src/styles.css` (`@theme inline`; card = `var(--surface)`).
+  - Modals are sized to their content (measured; min/max; internal scroll) and ease to the new
+    height when the details replace the skeleton; the body is laid out at its final width during
+    the flight; exit flies to the card's *current* rect. Details reveal with a stagger
+    (`[data-reveal]`), project images fade in over a placeholder.
+  - Contact/social modal redesigned (globe kept): link pills with brand glyph masks, icon fields,
+    counter, sending/success/error states. Note: with ngModel, `[name]` binds the directive,
+    not the DOM — keep `[attr.name]` or `input[name=...]` selectors break.
+  - Navbar: opening a Volt menu pins `<html>` (`position: fixed; top: -Npx`), so `scrollY` is 0
+    and the bar went transparent over scrolled content; the locale navigation then reset the
+    scroll. The bar now observes a top-of-page marker (IntersectionObserver) and the scroll
+    offset is restored after a language switch.
+  - Cards fade up on scroll (`moveInView`) and show an "open" affordance on hover/focus.
+  - Tests: `tests/modal.spec.ts` (skeleton visible, no empty area, surface token, form states),
+    navbar regression in `tests/navigation.spec.ts`.
 
 - **UI polish (`fix/ui-polish`)**: navbar language trigger, randomize and theme buttons share
   one height (`h-control-dense`); modal bodies load through `@defer` and show a per-type

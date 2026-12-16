@@ -2,12 +2,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
+  DestroyRef,
+  ElementRef,
   computed,
   afterNextRender,
   inject,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import {
@@ -52,6 +54,16 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
     LmnSunIcon,
   ],
   template: `
+    <!--
+      Top-of-page marker for the bar's state. Observing it (instead of reading scrollY) keeps the
+      state right while a menu locks scrolling: the lock pins <html> with position:fixed, which
+      reports scrollY 0 although the page is still showing scrolled content.
+    -->
+    <div
+      #topMarker
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 left-0 h-5 w-px"
+    ></div>
     <nav
       class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ease-in-out"
       [class]="stateClass()"
@@ -150,27 +162,46 @@ export class Navbar {
       : 'bg-transparent border-transparent shadow-none py-4',
   );
 
+  private readonly topMarker = viewChild.required<ElementRef<HTMLElement>>('topMarker');
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Scroll offset to restore once a language switch has re-rendered the page. */
+  private restoreTo = 0;
+
   constructor() {
-    // A locale switch navigates and the page can jump without any `scroll` event, which used
-    // to leave the bar in its transparent top-of-page state over scrolled content.
-    afterNextRender(() => this.onScroll());
-    inject(Router)
-      .events.pipe(
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return; // prerender
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry) this.scrolled.set(!entry.isIntersecting);
+      });
+      observer.observe(this.topMarker().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    // Switching language navigates, and the router would leave the visitor at the top of the
+    // page. Put them back where they were reading.
+    this.router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.onScroll();
-        if (typeof window === 'undefined') return;
-        requestAnimationFrame(() => this.onScroll());
-        window.setTimeout(() => this.onScroll(), 400);
+        const target = this.restoreTo;
+        this.restoreTo = 0;
+        if (target <= 0) return;
+        const restore = () => {
+          if (window.scrollY < target) window.scrollTo({ top: target, behavior: 'instant' });
+        };
+        requestAnimationFrame(() => requestAnimationFrame(restore));
+        window.setTimeout(restore, 150);
       });
   }
 
-  @HostListener('window:scroll')
-  protected onScroll(): void {
-    if (typeof window === 'undefined') return;
-    this.scrolled.set(window.scrollY > 20);
+  /** The page offset, also while a menu has locked scrolling by pinning <html> (top: -Npx). */
+  private currentScroll(): number {
+    const root = document.documentElement;
+    if (root.style.position === 'fixed') return Math.max(0, -parseFloat(root.style.top || '0'));
+    return window.scrollY;
   }
 
   protected nameOf(locale: string): string {
@@ -178,6 +209,7 @@ export class Navbar {
   }
 
   protected switchTo(locale: string): void {
+    this.restoreTo = this.currentScroll();
     void this.i18n.setLocale(locale).catch((error: unknown) => {
       console.error('Could not switch language', error);
     });
