@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+@import '@voltui/components/themes.css';
+@import '@andersseen/layout';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/outfit/700.css';
+
+/*
+ * Volt UI owns the semantic tokens (--background, --surface, --primary, ...).
+ * The portfolio's own palette is applied on top of them: first the static one
+ * below, then, at runtime, a palette from Palette Crafter written inline on
+ * <html> by ThemeService. Specificity (0,3,0) beats Volt's `:root[data-color]`
+ * and `.dark[data-color]` rules whatever preset provideVoltTheme selects.
+ */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Outfit', system-ui, sans-serif;
+}
+
+:root[data-theme='light'][data-color] {
+  --background: oklab(0.95 0 0);
+  --foreground: oklab(0.21 0 0);
+  --surface: oklab(0.97 0 0);
+  --surface-foreground: oklab(0.21 0 0);
+  --muted: oklab(0.92 0 0);
+  --muted-foreground: oklab(0.4 0 0);
+  --border: oklab(0.85 0 0);
+  --input: oklab(0.6 0 0);
+  --ring: oklab(0.623 0.125 -0.22);
+  --primary: oklab(0.55 0.125 -0.22);
+  --primary-foreground: oklab(1 0 0);
+  --secondary: oklab(0.627 0.165 -0.191);
+  --secondary-foreground: oklab(1 0 0);
+  --destructive: oklab(0.627 0.22 0.125);
+  --success: oklab(0.723 -0.16 0.145);
+  --warning: oklab(0.796 0.04 0.155);
+
+  --shadow-tile:
+    0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 12px 32px -18px color-mix(in oklab, var(--foreground) 22%, transparent);
+  --shadow-tile-hover:
+    0 2px 4px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 20px 44px -18px color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+
+:root[data-theme='dark'][data-color] {
+  --background: oklab(0.18 0 0);
+  --foreground: oklab(0.97 0 0);
+  --surface: oklab(0.21 0 0);
+  --surface-foreground: oklab(0.97 0 0);
+  --muted: oklab(0.25 0 0);
+  --muted-foreground: oklab(0.85 0 0);
+  --border: oklab(0.3 0 0);
+  --input: oklab(0.55 0 0);
+  --ring: oklab(0.85 0.1 -0.2);
+  --primary: oklab(0.85 0.1 -0.2);
+  --primary-foreground: oklab(0.2 0 0);
+  --secondary: oklab(0.85 0.12 -0.16);
+  --secondary-foreground: oklab(0.2 0 0);
+  --destructive: oklab(0.78 0.2 0.1);
+  --success: oklab(0.78 -0.15 0.15);
+  --warning: oklab(0.85 0.05 0.15);
+
+  --shadow-tile: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+  --shadow-tile-hover: 0 0 0 1px var(--border);
+}
+
+@utility shadow-tile {
+  box-shadow: var(--shadow-tile);
+}
+
+@utility shadow-tile-hover {
+  box-shadow: var(--shadow-tile-hover);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Theme "water drop" transition (see src/app/theme/theme-transition.ts): the new
+   theme is revealed by an expanding clip-path circle, so no cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Navbar logo: the SVG is a mask so it is painted with a theme token. */
+.logo-mark {
+  -webkit-mask: url('/logo.svg') center / contain no-repeat;
+  mask: url('/logo.svg') center / contain no-repeat;
+}
+
+/*
+ * First-load skeleton (see index.html): a full-screen placeholder that mirrors the layout
+ * and fades out once the page is ready.
+ */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: var(--background);
+  transition:
+    opacity 0.55s ease,
+    visibility 0.55s ease;
+}
+
+.page-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pl-block,
+.pl-card {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.pl-card {
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-tile, none);
+}
+
+.pl-block::after,
+.pl-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 7%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-block::after,
+  .pl-card::after {
+    animation: none;
+  }
+  .page-loader {
+    transition-duration: 0.15s;
+  }
+}

@@ -14,11 +14,12 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      // PW_CHANNEL=chrome runs against an installed Chrome instead of Playwright's own download.
+      use: { ...devices["Desktop Chrome"], channel: process.env.PW_CHANNEL },
     },
   ],
   webServer: {
-    command: "pnpm dev --port 4324",
+    command: "pnpm dev --port 4324 --strictPort",
     url: "http://localhost:4324",
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

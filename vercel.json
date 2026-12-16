@@ -1,4 +1,26 @@
 {
+  "redirects": [
+    {
+      "source": "/ua",
+      "destination": "/uk",
+      "permanent": true
+    },
+    {
+      "source": "/ua/(.*)",
+      "destination": "/uk/$1",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/(.*)",
+      "destination": "/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -29,7 +51,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://umami.andersseen.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.simpleicons.org https://github-contributions-api.jogruber.de; font-src 'self'; connect-src 'self' https://api.github.com https://medium.com https://github-contributions-api.jogruber.de https://vitals.vercel-insights.com https://va.vercel-scripts.com https://umami.andersseen.dev; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://umami.andersseen.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.simpleicons.org https://github-contributions-api.jogruber.de; font-src 'self'; connect-src 'self' https://glossa.andersseen.dev https://api.github.com https://medium.com https://github-contributions-api.jogruber.de https://vitals.vercel-insights.com https://va.vercel-scripts.com https://umami.andersseen.dev; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         }
       ]
     }

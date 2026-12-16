@@ -27,9 +27,9 @@ test.describe("contact form in social modal", () => {
 
     await page.locator('[data-testid="portfolio-card-social"]').click();
 
-    await page.locator("#contact-name").fill("Ada Lovelace");
-    await page.locator("#contact-email").fill("ada@example.com");
-    await page.locator("#contact-message").fill("I would love to work with you.");
+    await page.locator('[data-testid="social-contact-form"] input[name="name"]').fill("Ada Lovelace");
+    await page.locator('[data-testid="social-contact-form"] input[name="email"]').fill("ada@example.com");
+    await page.locator('[data-testid="social-contact-form"] textarea[name="message"]').fill("I would love to work with you.");
     await page.locator('[data-testid="social-contact-form"]').locator('button[type="submit"]').click();
 
     const submitButton = page.locator('[data-testid="social-contact-form"]').locator('button[type="submit"]');
@@ -47,9 +47,9 @@ test.describe("contact form in social modal", () => {
 
     await page.locator('[data-testid="portfolio-card-social"]').click();
 
-    await page.locator("#contact-name").fill("Grace Hopper");
-    await page.locator("#contact-email").fill("grace@example.com");
-    await page.locator("#contact-message").fill("Just saying hi.");
+    await page.locator('[data-testid="social-contact-form"] input[name="name"]').fill("Grace Hopper");
+    await page.locator('[data-testid="social-contact-form"] input[name="email"]').fill("grace@example.com");
+    await page.locator('[data-testid="social-contact-form"] textarea[name="message"]').fill("Just saying hi.");
     await page.locator('[data-testid="social-contact-form"]').locator('button[type="submit"]').click();
 
     await expect(page.locator('[data-testid="social-contact-error"]')).toBeVisible();

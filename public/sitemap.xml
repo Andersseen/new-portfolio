@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.andriipap.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.andriipap.dev/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.andriipap.dev/es" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.andriipap.dev/uk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.andriipap.dev/" />
+  </url>
+  <url>
+    <loc>https://www.andriipap.dev/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.andriipap.dev/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.andriipap.dev/es" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.andriipap.dev/uk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.andriipap.dev/" />
+  </url>
+  <url>
+    <loc>https://www.andriipap.dev/uk</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.andriipap.dev/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.andriipap.dev/es" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.andriipap.dev/uk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.andriipap.dev/" />
+  </url>
+</urlset>

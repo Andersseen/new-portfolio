@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://andriipap.dev/sitemap-index.xml
+Sitemap: https://www.andriipap.dev/sitemap.xml

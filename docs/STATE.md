@@ -6,15 +6,23 @@
 > update "In progress", add discoveries to "Known issues". Keep it short —
 > delete stale entries instead of letting them pile up. Update the date below.
 
-**Last updated:** 2026-10-29 · **Branch state:** `feature/glossa-icloud-bento` — Glossa translations + iCloud-style bento
+**Last updated:** 2026-12-16 · **Branch state:** `feature/analog-migration` (uncommitted) — migration from Astro to AnalogJS
 
-## Status: ✅ Stable, build passes
+## Status: 🚧 Migration to AnalogJS nearly complete
 
-`pnpm check` and `pnpm build` pass. Local Lighthouse scores (Python `http.server`) are
-**Performance ~93, Accessibility 100, Best Practices 96, SEO 92**. Best Practices 96 is
-only because `/api/theme` 404s locally (no serverless runtime); SEO 92 is due to an
-Astro dev-toolbar "Learn more" link that only appears in local runs — both should be
-100 on Vercel.
+`pnpm check`, `pnpm test`, `pnpm build` and the full Playwright suite pass locally (e2e run
+against installed Chrome with `PW_CHANNEL=chrome`). The Astro, Preact, Lit and Nanostores
+code and dependencies are gone. **Everything below "Recently completed" that mentions Astro,
+Preact, Nanostores, `src/components/...` or `src/scripts/...` is history of the previous
+implementation**; the current architecture is in `docs/ARCHITECTURE.md`.
+
+Migration (OpenSpec `migrate-to-analog`) done: scaffold, Etyma i18n, theme + navbar, grid +
+cards + card-to-modal with Angular Movement, social modal + `/api/send-email`, about drawer,
+footer, 404, page loader, SEO (origin `https://www.andriipap.dev`, SeoService, sitemap,
+`/ua`→`/uk` redirect), cleanup, tests and docs. Details: Medium articles come from the Nitro route `/api/articles` (rss-parser, CDN-cached 1 h; the page shows its built-in list until it answers), the about drawer has the GitHub contribution graph, and the design modal is a live ecosystem showcase (Volt UI, Angular Movement, Lumen, Etyma). Still open: 1.2 (Glossa keys: `notFound.*`,
+contact heading/placeholders, card badges, corrected `site.description`, `{$name}` fix —
+blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.4 (preview pass) and
+7.x (merge, verify production, rename the repo).
 
 ## Recently completed (last few cycles)
 
@@ -389,6 +397,8 @@ Astro dev-toolbar "Learn more" link that only appears in local runs — both sho
 
 ## In progress / next up
 
+- Finish the open `migrate-to-analog` tasks listed in the status section, then merge, verify
+  on a Vercel preview (CSP, `/ua` redirect, `/api/*`) and rename the repository.
 - Phase 6 — Client testimonials (blocked on user-provided quotes).
 
 ## Backlog / known intentions
@@ -447,7 +457,7 @@ Astro dev-toolbar "Learn more" link that only appears in local runs — both sho
 - 2026-07-07 — Installed `vitest`, `@vitest/ui`, `jsdom` and added
   `src/scripts/theme-apply.test.ts`. Added test scripts to `package.json`.
 - 2026-07-07 — Updated `.env` `THEME_API_BASE_URL` from
-  `https://palette-crafter.pages.dev` to `https://palette-forge.pages.dev`.
+  `https://palette-crafter.pages.dev` to `https://palette-crafter.andersseen.dev`.
 - 2026-07-07 — Added `.gitignore` entries for Playwright/Vitest artifacts.
 - 2026-07-07 — Fixed portfolio domain: regenerated `og-image.png` with `andriipap.dev`, updated `astro.config.mjs` `site` and `robots.txt` sitemap. Verified `pnpm check` and `pnpm build` pass.
 - 2026-07-07 — Hardened security headers in `vercel.json` (HSTS, COOP, CSP refinements). Verified `pnpm check` and `pnpm build` pass; Lighthouse Best Practices remains 96 local / 100 on Vercel.

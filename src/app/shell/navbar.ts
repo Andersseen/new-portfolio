@@ -1,0 +1,163 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
+import {
+  VoltButton,
+  VoltDropdownMenu,
+  VoltDropdownMenuItem,
+  VoltDropdownMenuLabel,
+  VoltDropdownMenuSeparator,
+  VoltDropdownMenuTrigger,
+} from '@voltui/components';
+import { LmnChevronDownIcon } from 'lumen-icons/chevron-down';
+import { LmnGlobeAltIcon } from 'lumen-icons/globe-alt';
+import { LmnMoonIcon } from 'lumen-icons/moon';
+import { LmnSparklesIcon } from 'lumen-icons/sparkles';
+import { LmnSunIcon } from 'lumen-icons/sun';
+
+import { injectAppI18n } from '../i18n/inject';
+import { ThemeService } from '../theme/theme.service';
+
+/** Written in the language they name, which is what a reader looks for in a switcher. */
+const LOCALE_NAMES: Readonly<Record<string, string>> = {
+  en: 'English',
+  es: 'Español',
+  uk: 'Українська',
+};
+
+@Component({
+  selector: 'app-navbar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    VoltButton,
+    VoltDropdownMenu,
+    VoltDropdownMenuItem,
+    VoltDropdownMenuLabel,
+    VoltDropdownMenuSeparator,
+    VoltDropdownMenuTrigger,
+    LmnChevronDownIcon,
+    LmnGlobeAltIcon,
+    LmnMoonIcon,
+    LmnSparklesIcon,
+    LmnSunIcon,
+  ],
+  template: `
+    <nav
+      class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ease-in-out"
+      [class]="stateClass()"
+    >
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          class="group flex min-h-11 cursor-pointer items-center gap-3 rounded-full"
+          [attr.aria-label]="i18n.t('a11y.openAbout')"
+          (click)="openAbout.emit()"
+        >
+          <span
+            class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/30 ring-2 ring-primary/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-primary/50 group-hover:ring-primary/40 sm:size-10"
+          >
+            <img src="/logo.svg" alt="" width="40" height="40" fetchpriority="high" />
+          </span>
+          <span
+            class="hidden select-none text-lg font-bold text-foreground transition-colors group-hover:text-primary sm:block sm:text-xl"
+            >Andersseen Dev</span
+          >
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <volt-button
+            variant="outline"
+            size="sm"
+            class="language-trigger"
+            [voltDropdownMenu]="languageMenu"
+            placement="bottom-end"
+            data-testid="language-trigger"
+            [aria-label]="i18n.t('a11y.language')"
+          >
+            <lmn-globe-alt slot="leading" [size]="16" />
+            <span class="uppercase">{{ i18n.locale() }}</span>
+            <lmn-chevron-down slot="trailing" [size]="16" />
+          </volt-button>
+
+          <volt-button
+            id="theme-randomize"
+            variant="outline"
+            size="icon"
+            data-testid="theme-randomize"
+            [aria-label]="i18n.t('a11y.randomizeTheme')"
+            [attr.aria-busy]="theme.randomizing() ? 'true' : null"
+            (click)="theme.randomize($event)"
+          >
+            <lmn-sparkles [size]="20" />
+          </volt-button>
+
+          <volt-button
+            id="theme-toggle"
+            variant="outline"
+            size="icon"
+            data-testid="theme-toggle"
+            [aria-label]="i18n.t('a11y.toggleTheme')"
+            (click)="theme.toggle($event)"
+          >
+            @if (theme.mode() === 'dark') {
+              <lmn-sun [size]="20" />
+            } @else {
+              <lmn-moon [size]="20" />
+            }
+          </volt-button>
+        </div>
+      </div>
+
+      <ng-template #languageMenu>
+        <volt-dropdown-menu>
+          <volt-dropdown-menu-label>{{ i18n.t('a11y.language') }}</volt-dropdown-menu-label>
+          <volt-dropdown-menu-separator />
+          @for (locale of i18n.locales; track locale) {
+            <volt-dropdown-menu-item
+              [attr.data-testid]="'switch-' + locale"
+              [attr.aria-current]="locale === i18n.locale() ? 'true' : null"
+              (click)="switchTo(locale)"
+            >
+              {{ nameOf(locale) }}
+            </volt-dropdown-menu-item>
+          }
+        </volt-dropdown-menu>
+      </ng-template>
+    </nav>
+  `,
+})
+export class Navbar {
+  protected readonly i18n = injectAppI18n();
+  protected readonly theme = inject(ThemeService);
+
+  /** Emitted when the visitor asks for the about dialog. */
+  readonly openAbout = output<void>();
+
+  private readonly scrolled = signal(false);
+  protected readonly stateClass = computed(() =>
+    this.scrolled()
+      ? 'bg-background/80 backdrop-blur-lg shadow-lg border-border/50 py-2'
+      : 'bg-transparent border-transparent shadow-none py-4',
+  );
+
+  @HostListener('window:scroll')
+  protected onScroll(): void {
+    this.scrolled.set(window.scrollY > 20);
+  }
+
+  protected nameOf(locale: string): string {
+    return LOCALE_NAMES[locale] ?? locale;
+  }
+
+  protected switchTo(locale: string): void {
+    void this.i18n.setLocale(locale).catch((error: unknown) => {
+      console.error('Could not switch language', error);
+    });
+  }
+}
