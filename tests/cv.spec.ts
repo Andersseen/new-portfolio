@@ -19,7 +19,7 @@ test.describe("CV download", () => {
   });
 
   test("download link is translated on Spanish locale", async ({ page }) => {
-    await page.goto("/es/");
+    await page.goto("/es");
     await page.waitForLoadState("networkidle");
 
     const aboutButton = page.getByRole("button", { name: /Abrir sobre mí/ });

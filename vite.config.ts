@@ -1,0 +1,39 @@
+import analog from '@analogjs/platform';
+import { etymaRemoteContract, etymaRemoteValidation } from '@etyma/tooling/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vitest/config';
+
+import { catalogUrl, I18N_PROJECT } from './src/app/i18n/project';
+
+export default defineConfig(({ mode }) => ({
+  build: { target: ['es2022'] },
+  resolve: { mainFields: ['module'] },
+  plugins: [
+    ...(mode === 'test'
+      ? []
+      : [
+          etymaRemoteContract({
+            source: catalogUrl(I18N_PROJECT.sourceLocale),
+            output: 'src/app/i18n/etyma.generated.ts',
+          }),
+          etymaRemoteValidation({
+            remote: I18N_PROJECT.remote,
+            locales: I18N_PROJECT.locales,
+            sourceLocale: I18N_PROJECT.sourceLocale,
+          }),
+        ]),
+    tailwindcss(),
+    analog({
+      ssr: true,
+      nitro: { preset: 'vercel' },
+      // The whole site is static: one HTML file per locale, built once.
+      prerender: { routes: ['/', '/es', '/uk'] },
+    }),
+  ],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    include: ['src/**/*.spec.ts'],
+    reporters: ['default'],
+  },
+}));

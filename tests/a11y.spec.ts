@@ -24,6 +24,7 @@ async function setTheme(page: Page, theme: "light" | "dark") {
   await page.waitForLoadState("networkidle");
   await page.evaluate((nextTheme) => {
     document.documentElement.setAttribute("data-theme", nextTheme);
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
   }, theme);
 }
 

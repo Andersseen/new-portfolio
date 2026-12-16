@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Andrii Pap — Frontend Developer</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Switching language fetches the next catalog from Glossa; open the connection early. -->
+    <link rel="preconnect" href="https://glossa.andersseen.dev" crossorigin />
+    <!-- Restores the saved theme before first paint (same storage key as the Astro site).
+         Volt UI keys dark mode off the `.dark` class, the portfolio off `data-theme`: set both. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try {
+          stored = JSON.parse(localStorage.getItem('portfolio:theme') || 'null');
+        } catch (e) {}
+        var prefersDark = false;
+        try {
+          prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        var mode =
+          stored && stored.userSetMode && (stored.mode === 'dark' || stored.mode === 'light')
+            ? stored.mode
+            : prefersDark
+              ? 'dark'
+              : 'light';
+        root.setAttribute('data-theme', mode);
+        root.classList.toggle('dark', mode === 'dark');
+        root.style.colorScheme = mode;
+        if (stored && stored.v === 2 && stored.vars && stored.mode === mode) {
+          for (var prop in stored.vars) {
+            if (prop.indexOf('--') === 0) root.style.setProperty(prop, stored.vars[prop]);
+          }
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- First-paint skeleton: mirrors the navbar and bento grid, fades out once the page has
+         loaded. Decorative (aria-hidden): the prerendered page underneath is the real content.
+         Open /?loader to hold it on screen for screenshots; click or press a key to dismiss. -->
+    <div id="page-loader" class="page-loader" aria-hidden="true">
+      <div class="flex min-h-dvh flex-col">
+        <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+          <div class="flex items-center gap-2">
+            <div class="pl-block size-10 rounded-full"></div>
+            <div class="pl-block hidden h-5 w-32 rounded-lg sm:block"></div>
+          </div>
+          <div class="flex items-center gap-1">
+            <div class="pl-block h-10 w-14 rounded-xl"></div>
+            <div class="pl-block size-10 rounded-xl"></div>
+            <div class="pl-block size-10 rounded-xl"></div>
+          </div>
+        </div>
+        <div class="mx-auto mt-10 grid w-full max-w-7xl grid-cols-1 gap-4 px-4 pb-12 sm:mt-14 md:grid-cols-3 md:gap-6">
+          <div class="pl-card h-52 md:col-span-2"></div>
+          <div class="pl-card h-52"></div>
+          <div class="pl-card h-52"></div>
+          <div class="pl-card h-52 md:col-span-2"></div>
+          <div class="pl-card hidden h-40 md:block"></div>
+          <div class="pl-card hidden h-40 md:block"></div>
+          <div class="pl-card hidden h-40 md:block"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var loader = document.getElementById('page-loader');
+        if (!loader) return;
+        var hold = /(^|[?&])loader($|[=&])/.test(location.search) || location.hash === '#loader';
+        var started = Date.now();
+        var MIN_VISIBLE = 600; // avoid a flash on fast or cached loads
+        var MAX_WAIT = 6000; // never trap the visitor if load stalls
+        var done = false;
+
+        function hide() {
+          if (done) return;
+          done = true;
+          loader.classList.add('is-hidden');
+          var remove = function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+          };
+          loader.addEventListener('transitionend', remove, { once: true });
+          setTimeout(remove, 800); // fallback if transitionend never fires
+        }
+
+        if (hold) {
+          window.addEventListener('click', hide, { once: true });
+          window.addEventListener('keydown', hide, { once: true });
+          return;
+        }
+        function scheduleHide() {
+          setTimeout(hide, Math.max(0, MIN_VISIBLE - (Date.now() - started)));
+        }
+        if (document.readyState === 'complete') scheduleHide();
+        else {
+          window.addEventListener('load', scheduleHide, { once: true });
+          setTimeout(hide, MAX_WAIT);
+        }
+      })();
+    </script>
+    <app-root></app-root>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -2,20 +2,21 @@ schema: spec-driven
 
 context: |
   Product: Andersseen's multilingual personal portfolio and design-system showcase.
-  Stack: Astro 5 hybrid output with Preact islands, selected Angular components,
-    Lit/web components, Tailwind CSS v4, TypeScript strict mode, and pnpm on Node 20+.
-  Languages: English (default), Spanish, and Ukrainian with enforced locale-key parity.
-  Architecture: preserve the deliberate multi-framework setup. Angular components
-    live only in src/components/angular/. Interactive components use Preact; static
-    presentation uses Astro; design-system demos use Lit/web components.
-  Styling: use semantic Tailwind tokens and preserve runtime theme randomization.
-    Never add hard-coded component colors. @andersseen/layout is the preferred
-    attribute-driven option for layout primitives it supports.
+  Stack: AnalogJS 2.8 with Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on
+    Vercel, Tailwind CSS v4, TypeScript strict mode, and pnpm on Node 22.22+.
+  Dogfooding: UI is built with Volt UI, Angular Movement, Lumen Icons and Etyma (i18n
+    backed by Glossa). Prefer them over new dependencies.
+  Languages: English (default), Spanish, and Ukrainian (URL /uk) with enforced
+    locale-key parity in Glossa.
+  Architecture: standalone OnPush components, file-based routes in src/app/pages,
+    Nitro API routes in src/server/routes/api.
+  Styling: use semantic Volt/Tailwind tokens and preserve runtime theme randomization.
+    Never add hard-coded component colors.
   Accessibility: keyboard operation, visible focus, correct ARIA, reduced-motion
     support, and modal focus trapping/restoration are mandatory.
-  Verification: pnpm check, pnpm build, and relevant Playwright/manual checks.
+  Verification: pnpm check, pnpm build, pnpm test, and relevant Playwright/manual checks.
   Documentation and specifications must be written in English.
-  Package manager: pnpm only. Do not add React-only dependencies or commit .env.
+  Package manager: pnpm only. Never commit .env.
 
 rules:
   proposal:
@@ -26,7 +27,7 @@ rules:
     - Give every requirement at least one GIVEN/WHEN/THEN scenario.
     - Cover keyboard and responsive scenarios when UI behavior changes.
   design:
-    - Name the framework used by every new component and justify any new dependency.
+    - Name the Volt/Movement/Lumen pieces used by every new component and justify any new dependency.
     - Preserve existing subsystem contracts documented in docs/ARCHITECTURE.md.
   tasks:
     - Keep tasks small enough that pnpm check can pass after each implementation group.

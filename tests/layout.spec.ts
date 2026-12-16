@@ -1,34 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("@andersseen/layout integration", () => {
-  test("applies attribute-driven flex styles in Astro markup", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    const languageButton = page.locator("#langButton");
-    await expect(languageButton).toHaveAttribute(
-      "and-layout",
-      "horizontal align:center justify:center",
-    );
-
-    const styles = await languageButton.evaluate((element) => {
-      const computed = getComputedStyle(element);
-      return {
-        display: computed.display,
-        alignItems: computed.alignItems,
-        justifyContent: computed.justifyContent,
-      };
-    });
-
-    expect(styles).toEqual({
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    });
-  });
-
   test("preserves desktop grid columns, gaps, and wide spans", async ({
     page,
   }) => {

@@ -12,21 +12,21 @@ ecosystem — all inside a single-page **interactive bento grid**.
 1. **Professional showcase** — the primary channel for potential clients and
    employers to evaluate Andrii's work. Quality bar is high: this site *is* the
    proof of skill.
-2. **Technical playground / demonstration** — it deliberately mixes multiple UI
-   frameworks (Preact, Angular, Lit, Astro) in one Astro site to demonstrate
-   breadth. The multi-framework setup is a *feature*, not accidental complexity.
-   Do not "simplify" it away by consolidating to one framework.
-3. **Design-system showcase** — the site consumes and demos Andrii's own npm
-   packages: `@andersseen/web-components`, `@andersseen/icon`,
-   `@andersseen/motion`, `@andersseen/layout`.
+2. **Dogfooding** — the site is built with Andrii's own Angular ecosystem, so it is
+   the first real consumer of every release: Volt UI (`@voltui/components`),
+   Angular Movement (`angular-movement`), Lumen Icons (`lumen-icons`) and Etyma
+   (`@etyma/*`) for i18n. The stack versions are the ones those libraries support
+   (Analog 2.8, Angular 21.2), not necessarily the latest.
+3. **Design-system showcase** — the design card presents the ecosystem packages;
+   `@andersseen/layout` still provides attribute-driven layout.
 
 ## What it wants to achieve (goals, in priority order)
 
 1. **Impress on first load** — smooth shared-element modal transitions,
    drag-and-drop grid reordering, dynamic theme randomization. Interactions
    must feel polished; janky animation is worse than no animation.
-2. **Performance** — Astro islands keep JS minimal; heavy libs (Swapy) are
-   dynamically imported; static-first with server endpoints only where needed.
+2. **Performance** — the three locale pages are prerendered; heavy libs (Swapy, cobe) are
+   dynamically imported; server endpoints only where needed.
 3. **Accessibility** — cards and modals are keyboard-operable with focus
    management and ARIA. Every new interactive element must keep this bar.
 4. **Multilingual reach** — full content parity in English, Spanish, Ukrainian.
@@ -35,30 +35,28 @@ ecosystem — all inside a single-page **interactive bento grid**.
 
 ## Non-goals
 
-- No CMS, no database, no auth. Content is code (`src/data/portfolio.ts`); copy lives in Glossa.
+- No CMS, no database, no auth. Content is code (`src/app/data/portfolio.ts`); copy lives in Glossa.
 - No SEO-driven blog inside this repo — articles live on Medium and the blog at andersseen.dev; this site links out.
-- No React. (React types exist only because `react` is aliased to `preact/compat`.)
-- No test suite (for now) — verification is type checks + build + manual review.
+- No other UI framework: no React/Preact/Lit.
 
 ## Key external services
 
 | Service                 | Role                                              | Config                                     |
 | ----------------------- | ------------------------------------------------- | ------------------------------------------ |
-| Vercel                  | Hosting + serverless functions                    | `@astrojs/vercel` adapter                  |
+| Vercel                  | Hosting + serverless functions                    | Nitro `vercel` preset (Analog)                  |
 | Palette Crafter API     | Generates harmonious color palettes for the theme randomizer (also Andrii's project) | `THEME_API_BASE_URL`, proxied via `/api/theme` |
 | Resend                  | Contact email sending                             | `RESEND_API_KEY`, used by `/api/send-email` |
 | Medium RSS              | Latest articles, fetched at render time           | Feed of `@andriipap`                       |
 | GitHub API              | README/activity data for the community card       | Public, unauthenticated                    |
-| Glossa                  | Single source of all translations (also Andrii's project), loaded at build/render time | `GLOSSA_TOKEN`, `src/i18n/glossa.ts` |
+| Glossa                  | Single source of all translations (also Andrii's project), loaded at build/render time | `src/app/i18n/project.ts` (Etyma loads the public catalogs; `GLOSSA_TOKEN` for tooling) |
 
 ## The one-paragraph mental model
 
-An Astro page renders a hero plus a `PortfolioGrid` Preact island (`client:idle`).
-The grid data comes from `src/data/portfolio.ts`, translated per-locale at render
-time. On desktop the grid is drag-reorderable (Swapy) with the order persisted
-in IndexedDB. Clicking a card opens a shared-element modal (FLIP-style morph)
-orchestrated through a Nanostores state machine. Theming is Tailwind v4 CSS
-variables that a client-side randomizer can overwrite at runtime with palettes
-fetched from the Palette Crafter API (persisted in IndexedDB, dark/light aware).
-A few components (navbar drawer, GitHub activity) are Angular; a design-system
-demo card uses Lit/web components.
+An Analog page renders a bento `PortfolioGrid` whose items come from
+`src/app/data/portfolio.ts`, translated through Etyma (catalogs in Glossa). On
+desktop the grid is drag-reorderable (Swapy) with the order persisted in IndexedDB.
+Activating a card opens a modal that is the card itself expanding (Angular Movement
+animating the shell between the card rect and the dialog rect), driven by a signal
+state machine in `ModalService`. Theming is Volt UI's CSS variables, which a
+client-side randomizer can overwrite at runtime with palettes fetched from the
+Palette Crafter API (persisted in localStorage, dark/light aware).

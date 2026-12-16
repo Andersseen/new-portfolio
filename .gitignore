@@ -1,9 +1,11 @@
 # build output
 dist/
 
-# generated types
-.astro/
+# build output
 .vercel/
+.nitro/
+.output/
+.angular/
 
 # dependencies
 node_modules/

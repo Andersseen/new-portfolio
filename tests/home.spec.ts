@@ -53,12 +53,12 @@ test.describe("home page", () => {
       .filter({ hasText: "Social" });
 
     await expect(socialCard).toHaveCount(1);
-    await expect(socialCard.locator("svg.lucide-rss")).toBeVisible();
+    await expect(socialCard.locator("lmn-rss svg")).toBeVisible();
     await expect(socialCard.locator("a, button")).toHaveCount(0);
 
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(socialCard.locator("svg.lucide-rss")).toBeVisible();
+    await expect(socialCard.locator("lmn-rss svg")).toBeVisible();
 
     await socialCard.focus();
     await expect(socialCard).toBeFocused();
@@ -66,7 +66,7 @@ test.describe("home page", () => {
     await expect(page.getByRole("dialog", { name: "Social" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Blog" })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Blog" }).locator("svg.lucide-rss"),
+      page.getByRole("link", { name: "Blog" }).locator("lmn-rss svg"),
     ).toBeVisible();
 
     await page.keyboard.press("Escape");

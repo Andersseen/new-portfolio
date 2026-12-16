@@ -96,11 +96,10 @@ The shared context and artifact rules live in `openspec/config.yaml`. They
 enforce these repository constraints:
 
 - Documentation and specifications are written in English.
-- Astro owns static presentation; Preact owns general interaction; Angular
-  remains under `src/components/angular/`; Lit/web components remain the
-  design-system demonstration surface.
-- New i18n keys are added with real translations to `en.json`, `es.json`, and
-  `ua.json` in the same change.
+- Components are standalone Angular built with Volt UI, Angular Movement and
+  Lumen Icons; copy goes through Etyma/Glossa.
+- New i18n keys are added with real translations to Glossa for `en`, `es`, and
+  `uk` in the same change.
 - Semantic theme tokens are mandatory; component code does not hard-code colors.
 - Accessibility and focus contracts are testable requirements, not optional QA.
 - pnpm is the only package manager.

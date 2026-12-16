@@ -5,7 +5,7 @@ async function getThemeState(page: import("@playwright/test").Page) {
     const root = document.documentElement;
     return {
       dataTheme: root.getAttribute("data-theme"),
-      bg: getComputedStyle(root).getPropertyValue("--color-background").trim(),
+      bg: getComputedStyle(root).getPropertyValue("--background").trim(),
       bodyBg: window.getComputedStyle(document.body).backgroundColor,
     };
   });
@@ -121,7 +121,7 @@ async function expectSettledMode(page: import("@playwright/test").Page, expected
     .toBeNull();
   const state = await page.evaluate(() => ({
     theme: document.documentElement.getAttribute("data-theme"),
-    inlineBg: document.documentElement.style.getPropertyValue("--color-background"),
+    inlineBg: document.documentElement.style.getPropertyValue("--surface"),
   }));
   expect(state.theme).toBe(expected);
   // A generated palette, when present, must belong to the painted mode.

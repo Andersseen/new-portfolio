@@ -1,33 +1,30 @@
 # Andersseen Portfolio
 
-Personal frontend portfolio built with Astro. It showcases client work, open-source projects, technical articles and a growing design-system ecosystem through an interactive bento grid with shared-element modal transitions.
+Personal frontend portfolio built with AnalogJS (Angular). An iCloud-inspired bento grid whose cards expand into modals, showcasing client work, open-source projects, articles and the author's own Angular ecosystem.
 
-Live site: [andersseen.dev](https://andersseen.dev/)
+Live site: [www.andriipap.dev](https://www.andriipap.dev/)
 
 ## Stack
 
-- **Framework:** [Astro](https://astro.build/) with static + server hybrid output
-- **UI islands:** [Preact](https://preactjs.com/) for interactive components
-- **Web Components / Lit:** custom elements and the `@andersseen/*` design-system showcase
-- **Angular:** selected components via `@analogjs/astro-angular`
-- **Styling:** Tailwind CSS v4 with CSS custom properties generated from an external theme API
-- **Animations:** Motion, GSAP (via project demos) and `@andersseen/motion`
+- **Framework:** [AnalogJS](https://analogjs.org/) 2.8 + Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on Vercel
+- **UI:** [Volt UI](https://www.npmjs.com/package/@voltui/components) components, [Angular Movement](https://www.npmjs.com/package/angular-movement) animations, [Lumen Icons](https://www.npmjs.com/package/lumen-icons)
+- **i18n:** [Etyma](https://www.npmjs.com/package/@etyma/core) with catalogs served by Glossa (`/`, `/es`, `/uk`)
+- **Styling:** Tailwind CSS v4 on Volt's CSS variables, with a runtime palette generator
 - **Drag & reorder:** [Swapy](https://swapy.framer.wiki/) with IndexedDB persistence
-- **Deployment:** Vercel (serverless adapter)
+- **Tests:** Vitest and Playwright
 
 ## Features
 
 - **Interactive bento grid** — cards can be reordered on desktop and persist their order in IndexedDB.
-- **Shared-element modals** — clicking a card morphs it into a detailed modal using FLIP-style transitions.
-- **i18n** — English, Spanish and Ukrainian content via JSON locale files.
-- **Theme randomizer** — generates harmonious color palettes through a Palette Crafter API proxy, with light/dark mode support.
-- **Medium RSS integration** — latest articles are pulled from the Medium RSS feed at build time.
-- **Design-system showcase** — live demo of the `@andersseen/web-components`, `@andersseen/icon`, `@andersseen/motion` and `@andersseen/layout` packages inside a dedicated card/modal.
-- **Accessible interactions** — cards and modals are keyboard-operable, with focus management and ARIA attributes.
+- **Card-to-modal expansion** — the card itself grows into the dialog and shrinks back on close.
+- **i18n** — English, Spanish and Ukrainian from Glossa, with typed message ids.
+- **Theme randomizer** — harmonious palettes from a Palette Crafter proxy, with light/dark support.
+- **Contact form and globe** — social modal with a cobe globe and an email endpoint (Resend).
+- **Accessible interactions** — keyboard operable, focus trapping and restoration, ARIA, reduced motion.
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 22.22+
 - pnpm 10+
 
 ## Installation
@@ -40,13 +37,12 @@ pnpm install
 
 | Command            | Action                                              |
 | :----------------- | :-------------------------------------------------- |
-| `pnpm dev`         | Start the dev server at `localhost:4321`            |
-| `pnpm build`       | Build the production site to `./dist/`              |
-| `pnpm preview`     | Preview the production build locally                |
-| `pnpm check:i18n`  | Validate that all locale files have the same keys   |
-| `pnpm check`       | Run i18n validation + Astro TypeScript check        |
-| `pnpm typecheck`   | Run Astro TypeScript check only                     |
-| `pnpm astro ...`   | Run Astro CLI commands                              |
+| `pnpm dev`         | Start the dev server at `localhost:5173`            |
+| `pnpm build`       | Build and prerender; output in `.vercel/output`     |
+| `pnpm check:i18n`  | Validate that the Glossa catalogs have the same keys |
+| `pnpm check`       | i18n validation + TypeScript check                  |
+| `pnpm test`        | Vitest unit tests                                   |
+| `pnpm test:e2e`    | Playwright (`PW_CHANNEL=chrome` uses installed Chrome) |
 
 ## Environment variables
 
@@ -55,11 +51,10 @@ Create a `.env` file at the project root with the variables you need:
 ### Theme API (required for theme randomizer)
 
 ```bash
-THEME_API_BASE_URL=https://palette-crafter.pages.dev
-PUBLIC_THEME_API_BASE_URL=https://palette-crafter.pages.dev
+THEME_API_BASE_URL=https://palette-crafter.andersseen.dev
 ```
 
-`THEME_API_BASE_URL` is used server-side by the Astro API proxy at `/api/theme`. `PUBLIC_THEME_API_BASE_URL` is exposed to the client build if the randomizer needs to call the API directly.
+`THEME_API_BASE_URL` is used server-side by the Nitro proxy at `/api/theme`; the browser only calls the same-origin endpoint.
 
 ### Email endpoint (optional)
 
@@ -80,19 +75,15 @@ pnpm run check
 pnpm run build
 ```
 
-`pnpm run check` currently runs:
-
-1. `pnpm run check:i18n` — ensures `en.json`, `es.json` and `ua.json` share the same key structure.
-2. `astro check` — TypeScript type checking for Astro/Preact components.
+`pnpm run check` runs the Glossa key-parity check and the TypeScript check. Also run `pnpm test` and, for UI changes, `pnpm test:e2e`.
 
 ## Architecture notes
 
-- `src/data/portfolio.ts` defines the grid data and uses a `tr()` helper so every label is i18n-ready.
-- `src/components/PortfolioGrid.tsx` manages Swapy initialization, saved order hydration and modal orchestration.
-- `src/store/modalStore.ts` is a small Nanostores-based state slice for the modal lifecycle.
-- `src/scripts/theme-*.ts` handles theme loading, dark/light toggling and palette randomization.
-- `src/pages/api/theme.ts` proxies requests to the Palette Crafter API to avoid exposing the API key.
-- `src/pages/api/send-email.ts` sends contact emails via Resend with HTML escaping and basic input validation.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture. In short:
+
+- `src/app/data/portfolio.ts` defines the grid data and takes a translate function, so every label comes from Glossa.
+- `src/app/portfolio/` holds the grid, cards, modal (`ModalService` + Angular Movement) and the social panel.
+- `src/app/theme/` handles light/dark and palette randomization; `src/server/` has the Nitro routes `/api/theme` and `/api/send-email`.
 
 ## Deploy
 
