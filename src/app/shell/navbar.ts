@@ -110,7 +110,10 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
             [attr.aria-busy]="theme.randomizing() ? 'true' : null"
             (click)="theme.randomize($event)"
           >
-            <lmn-sparkles [size]="20" />
+            <lmn-sparkles
+              [size]="20"
+              [class]="theme.randomizing() ? 'animate-pulse motion-reduce:animate-none' : ''"
+            />
           </volt-button>
 
           <volt-button
@@ -124,7 +127,8 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
             @if (theme.mode() === 'dark') {
               <lmn-sun [size]="20" />
             } @else {
-              <lmn-moon [size]="20" />
+              <!-- The crescent's mass sits low-left of its box; nudge it to look centred. -->
+              <lmn-moon [size]="20" class="translate-x-px -translate-y-px" />
             }
           </volt-button>
         </div>

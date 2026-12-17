@@ -8,7 +8,12 @@ import {
   type ThemeMode,
 } from './theme-api';
 import { toVars } from './palette-vars';
-import { originFromEvent, runThemeTransition, type TransitionOrigin } from './theme-transition';
+import {
+  originFromEvent,
+  runThemeTransition,
+  type TransitionKind,
+  type TransitionOrigin,
+} from './theme-transition';
 
 /** Same key and shape as the Astro site, so saved themes survive the migration. */
 const STORAGE_KEY = 'portfolio:theme';
@@ -95,6 +100,8 @@ export class ThemeService {
   async randomize(event?: Event, harmony: ThemeHarmony = DEFAULT_HARMONY): Promise<void> {
     const gen = ++this.generation;
     const requestedMode = this.mode();
+    // Read the origin now: `currentTarget` is cleared once the event has finished dispatching.
+    const origin = event && originFromEvent(event);
     this.randomizing.set(true);
     try {
       const payload = await getTheme({
@@ -107,7 +114,7 @@ export class ThemeService {
       this.palette = { baseHue: payload.meta.baseHue, harmony: payload.meta.harmony };
       const vars = toVars(payload);
       this.paletteCache.set(this.cacheKey(requestedMode, this.palette), Promise.resolve(vars));
-      await this.commit(requestedMode, vars, event && originFromEvent(event));
+      await this.commit(requestedMode, vars, origin, 'fade');
     } catch (error) {
       // Keep whatever is on screen; never fall back to another mode's palette.
       console.warn('Could not generate a new theme:', error);
@@ -182,13 +189,14 @@ export class ThemeService {
     next: ThemeMode,
     vars: Record<string, string> | null,
     origin?: TransitionOrigin | null,
+    kind: TransitionKind = 'drop',
   ): Promise<void> {
     // State is updated before the transition: its update callback runs a frame later,
     // and persisting must not record the previous colors.
     this.mode.set(next);
     this.vars = vars ?? undefined;
     const painted = this.vars;
-    const transition = runThemeTransition(() => this.paint(next, painted), origin);
+    const transition = runThemeTransition(() => this.paint(next, painted), origin, kind);
     this.persist();
     this.prefetchOppositeMode();
     await transition;

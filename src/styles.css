@@ -27,6 +27,23 @@
   --color-card: var(--surface);
   --color-border: color-mix(in oklab, var(--border), var(--foreground) var(--volt-border-emphasis));
   --color-input: color-mix(in oklab, var(--input), var(--foreground) var(--volt-border-emphasis));
+  --scrollbar-track: color-mix(in oklab, var(--background) 88%, var(--surface));
+  --scrollbar-thumb: color-mix(in oklab, var(--primary) 42%, var(--border));
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--primary) 64%, var(--border));
+}
+
+/*
+ * Same oklch problem for raised surfaces (dropdowns, popovers, dialogs) and the unfilled track
+ * of progress bars: Volt mixes them in oklch, so a neutral palette turns them maroon. Keep the
+ * whole page on one palette by mixing in oklab.
+ */
+:root {
+  --track: color-mix(in oklab, var(--foreground) 12%, var(--background));
+}
+
+:root.dark,
+:root.dark [data-volt-theme]:not([data-mode='light']) {
+  --surface-elevated: color-mix(in oklab, var(--surface) 92%, var(--foreground));
 }
 
 :root[data-theme='light'][data-color] {

@@ -26,6 +26,12 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## Recently completed (last few cycles)
 
+- **Theme polish 3** — Volt's dark `--surface-elevated` (dropdowns/popovers), `--track` and the
+  scrollbar tokens were mixed in oklch and turned maroon on neutral palettes; re-declared in oklab
+  in `src/styles.css`. Randomize now uses a soft cross-dissolve (`runThemeTransition(..., 'fade')`)
+  instead of the click-origin circle, reads the click origin before the `await`, and the sparkles
+  icon pulses while the palette loads. The moon icon is optically nudged to look centred.
+
 - **UI polish 2 (`fix/ui-polish-2`, OpenSpec `ui-polish-2`)** — verified against the production
   build (`pnpm build` + `wrangler dev`) with CPU/network throttling and a held-back details chunk:
   - Skeleton: it was inside a wrapper with `opacity: 0` until the fly animation finished, so it
