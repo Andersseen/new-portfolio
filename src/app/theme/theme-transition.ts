@@ -15,10 +15,20 @@
 
 export type TransitionOrigin = { x: number; y: number };
 
+/**
+ * `drop`: expanding circle from the click point (light/dark switch, a big change).
+ * `fade`: soft cross-dissolve of the whole page (new palette in the same mode, where a hard
+ * circle edge between two similar-looking pages reads as a glitch).
+ */
+export type TransitionKind = 'drop' | 'fade';
+
+/** Duration of the cross-dissolve, in milliseconds. */
+const FADE_DURATION_MS = 800;
+
 /** Duration of the clip-path reveal, in milliseconds. */
 const REVEAL_DURATION_MS = 620;
 /** Upper bound for browsers that leave a View Transition promise unresolved. */
-const TRANSITION_TIMEOUT_MS = REVEAL_DURATION_MS + 260;
+const TRANSITION_TIMEOUT_MS = Math.max(REVEAL_DURATION_MS, FADE_DURATION_MS) + 400;
 /** Ease-out that decelerates smoothly, giving a liquid "settle" feel. */
 const REVEAL_EASING = "cubic-bezier(0.33, 0, 0.2, 1)";
 
@@ -54,6 +64,7 @@ function withTimeout(promise: Promise<unknown>, ms: number): Promise<void> {
 export function runThemeTransition(
   update: () => void | Promise<void>,
   origin?: TransitionOrigin | null,
+  kind: TransitionKind = 'drop',
 ): Promise<void> {
   const startViewTransition = (
     document as Document & {
@@ -81,7 +92,7 @@ export function runThemeTransition(
   }
 
   const id = ++nextId;
-  document.documentElement.dataset["themeTransition"] = "active";
+  document.documentElement.dataset["themeTransition"] = kind;
 
   let transition: ViewTransition;
   try {
@@ -95,6 +106,16 @@ export function runThemeTransition(
 
   const reveal = transition.ready
     .then(() => {
+      if (kind === 'fade') {
+        return document.documentElement.animate(
+          { opacity: [0, 1] },
+          {
+            duration: FADE_DURATION_MS,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        ).finished;
+      }
       const animation = document.documentElement.animate(
         {
           clipPath: [
