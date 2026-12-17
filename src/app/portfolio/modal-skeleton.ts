@@ -87,13 +87,41 @@ import type { PortfolioItemType } from '../data/portfolio.types';
           }
         </div>
       }
-      @default {
-        <div class="flex flex-col gap-4">
-          <volt-skeleton [class]="calm + ' rounded-2xl!'" height="12rem" />
-          <div class="grid gap-4 sm:grid-cols-2">
-            <volt-skeleton [class]="calm + ' rounded-2xl!'" height="6rem" />
-            <volt-skeleton [class]="calm + ' rounded-2xl!'" height="6rem" />
+      @case ('social') {
+        <div class="flex flex-col gap-8 md:flex-row">
+          <div class="flex flex-col items-center gap-5 md:w-2/5">
+            <volt-skeleton [class]="calm + ' rounded-full!'" variant="circle" width="260px" height="260px" />
+            <div class="flex gap-3">
+              @for (n of rows(4); track n) {
+                <volt-skeleton [class]="calm" variant="circle" width="2.75rem" height="2.75rem" />
+              }
+            </div>
           </div>
+          <div class="flex flex-1 flex-col gap-5">
+            @for (n of rows(2); track n) {
+              <div class="flex flex-col gap-2">
+                <volt-skeleton [class]="calm" variant="text" width="5rem" height="0.75rem" />
+                <volt-skeleton [class]="calm + ' rounded-xl!'" height="3rem" />
+              </div>
+            }
+            <div class="flex flex-col gap-2">
+              <volt-skeleton [class]="calm" variant="text" width="5rem" height="0.75rem" />
+              <volt-skeleton [class]="calm + ' rounded-xl!'" height="7rem" />
+            </div>
+            <volt-skeleton [class]="calm + ' rounded-xl!'" height="3rem" />
+          </div>
+        </div>
+      }
+      @default {
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (n of rows(4); track n) {
+            <div class="bg-muted flex flex-col gap-3 rounded-2xl p-5">
+              <volt-skeleton [class]="calm" variant="text" width="55%" height="1rem" />
+              <volt-skeleton [class]="calm" variant="text" height="0.75rem" />
+              <volt-skeleton [class]="calm" variant="text" width="80%" height="0.75rem" />
+              <volt-skeleton [class]="calm + ' rounded-xl!'" height="3.5rem" />
+            </div>
+          }
         </div>
       }
     }
@@ -103,7 +131,7 @@ export class ModalSkeleton {
   readonly type = input.required<PortfolioItemType>();
 
   /** On every bar: visible on the muted cards, and no pulsing under `prefers-reduced-motion`. */
-  protected readonly calm = 'bg-border! motion-reduce:animate-none';
+  protected readonly calm = 'bg-foreground/10! motion-reduce:animate-none';
 
   protected rows(count: number): number[] {
     return Array.from({ length: count }, (_, index) => index);

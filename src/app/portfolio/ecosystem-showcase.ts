@@ -40,7 +40,7 @@ import { injectAppI18n } from '../i18n/inject';
   template: `
     <ul class="grid gap-4 sm:grid-cols-2">
       @for (pkg of packages(); track pkg.title) {
-        <li class="flex">
+        <li data-reveal class="flex">
           <volt-card class="flex w-full flex-col gap-3 p-5">
             <a
               [href]="pkg.url"
