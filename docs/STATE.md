@@ -6,7 +6,7 @@
 > update "In progress", add discoveries to "Known issues". Keep it short —
 > delete stale entries instead of letting them pile up. Update the date below.
 
-**Last updated:** 2026-12-16 · **Branch state:** `fix/ui-polish-2` — second UI polish pass on top of the AnalogJS migration
+**Last updated:** 2026-12-18 · **Branch state:** `feature/cloudflare-production-deploy` — migration in progress
 
 ## Status: 🚧 Migration to AnalogJS nearly complete
 
@@ -433,8 +433,10 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## In progress / next up
 
+- Cloudflare Worker `andriipap-dev` already serves the portfolio. Add CI validation and main-only deployment, configure scoped credentials, verify first CI deployment and migrate www/apex DNS before disconnecting Vercel. No cutover or CI success is claimed yet.
+
 - Finish the open `migrate-to-analog` tasks listed in the status section, then merge, verify
-  on a Vercel preview (CSP, `/ua` redirect, `/api/*`) and rename the repository.
+  on a Cloudflare Worker preview (CSP, `/ua` redirect, `/api/*`) and rename the repository.
 - Phase 6 — Client testimonials (blocked on user-provided quotes).
 
 ## Backlog / known intentions
@@ -460,8 +462,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 - `.env` exists locally with `THEME_API_BASE_URL` (Palette Crafter) — required
   for the theme randomizer. `RESEND_API_KEY` optional (email returns 500 without it).
-- Deploys happen from `main` via Vercel Git integration; env vars are set in
-  the Vercel dashboard.
+- The Worker currently deploys manually; the new GitHub Actions workflow will deploy passing main commits after production secrets are configured. The public domain still uses Vercel during cutover.
 
 ## Session log (append newest first, keep ~10 entries, one line each)
 

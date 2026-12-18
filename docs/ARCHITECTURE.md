@@ -1,7 +1,7 @@
 # Architecture
 
 AnalogJS (Angular 21.2, zoneless) app: file-based routes, SSR with prerendering of the
-three locale pages, and Nitro server routes deployed on Vercel.
+three locale pages, and Nitro server routes deployed on Cloudflare Workers.
 
 ```
 index.html                 head script (theme restore before paint), page loader, <app-root>
@@ -55,17 +55,16 @@ the social modal (`social-panel.ts`) holds the cobe globe and the contact form.
 ## Server
 
 - `POST /api/send-email` — validates, escapes and sends via Resend (`RESEND_API_KEY`).
-- `GET /api/articles` — latest Medium articles (rss-parser); `ArticlesService` fetches it in the browser.
+- `GET /api/articles` — latest Medium articles (Workers-compatible RSS parsing); `ArticlesService` fetches it in the browser.
 - `GET|POST /api/theme` — proxies Palette Crafter (502 JSON on failure).
 
 ## SEO
 
 `SeoService` keeps title, description, Open Graph, Twitter and JSON-LD in step with the
 locale (prerendered per locale). `public/sitemap.xml` lists the three URLs with hreflang;
-`vercel.json` redirects `/ua*` to `/uk*` and `/en*` to `/` and carries security headers and
-the CSP (it must allow `glossa.andersseen.dev` in `connect-src`).
+`public/_redirects` handles legacy locale redirects and `public/_headers` plus Nitro security middleware apply the CSP (including Glossa). Keep those header sources synchronized.
 
 ## Build
 
-`pnpm build` runs Vite with the Analog plugin and the `vercel` Nitro preset, prerendering
-`/`, `/es` and `/uk`. Output goes to `.vercel/output`.
+`pnpm build` runs Vite with the Analog plugin and the `cloudflare_module` Nitro preset, prerendering
+`/`, `/es`, `/uk` and `/404`. Output goes to `dist/analog`, served by the existing Worker with static assets and API-first routing.

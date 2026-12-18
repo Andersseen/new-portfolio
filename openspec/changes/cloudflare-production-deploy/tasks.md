@@ -5,8 +5,8 @@
 
 ## 2. CI/CD
 
-- [ ] Add validation and main-only deployment workflow.
-- [ ] Update active deployment docs and project state.
+- [x] Add validation and main-only deployment workflow.
+- [x] Update active deployment docs and project state.
 - [ ] Verify pnpm check, build, unit tests, Playwright and Wrangler dry-run in CI.
 - [ ] Validate OpenSpec change.
 - [ ] Verify successful production deployment and Worker URL smoke checks.
