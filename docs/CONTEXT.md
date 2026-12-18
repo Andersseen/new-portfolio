@@ -3,7 +3,7 @@
 ## What this is
 
 The personal portfolio of **Andrii Pap (Andersseen)**, a frontend developer.
-Live at **https://andersseen.dev/**. It presents client work, open-source
+Live at **https://www.andriipap.dev/**. It presents client work, open-source
 projects, technical articles (Medium), services, tech stack and a design-system
 ecosystem — all inside a single-page **interactive bento grid**.
 
@@ -43,7 +43,7 @@ ecosystem — all inside a single-page **interactive bento grid**.
 
 | Service                 | Role                                              | Config                                     |
 | ----------------------- | ------------------------------------------------- | ------------------------------------------ |
-| Vercel                  | Hosting + serverless functions                    | Nitro `vercel` preset (Analog)                  |
+| Cloudflare Workers      | Static assets + API routes                        | Nitro `cloudflare_module` preset; Wrangler      |
 | Palette Crafter API     | Generates harmonious color palettes for the theme randomizer (also Andrii's project) | `THEME_API_BASE_URL`, proxied via `/api/theme` |
 | Resend                  | Contact email sending                             | `RESEND_API_KEY`, used by `/api/send-email` |
 | Medium RSS              | Latest articles, fetched at render time           | Feed of `@andriipap`                       |

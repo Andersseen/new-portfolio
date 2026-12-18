@@ -16,7 +16,7 @@ entry point. Read it fully before touching code.
 ## Project snapshot
 
 - **What:** Personal portfolio (iCloud-style bento grid whose cards expand into modals), live at https://www.andriipap.dev/
-- **Stack:** AnalogJS 2.8 + Angular 21.2 (zoneless, SSR, prerendered) + Vite 8 + Nitro (Vercel preset) + Tailwind CSS v4
+- **Stack:** AnalogJS 2.8 + Angular 21.2 (zoneless, SSR, prerendered) + Vite 8 + Nitro (Cloudflare module preset) + Tailwind CSS v4
 - **Dogfooding:** the UI is built with the author's own libraries — Volt UI (`@voltui/components`), Angular Movement (`angular-movement`), Lumen Icons (`lumen-icons`) and Etyma (`@etyma/*`) for i18n. Prefer them over new dependencies.
 - **Package manager:** pnpm (Node >= 22.22). Never use npm or yarn.
 - **i18n:** `en` (default, `/`), `es` (`/es`), `uk` (`/uk`) — catalogs live in Glossa, typed by Etyma.
