@@ -15,7 +15,7 @@ test.describe("language navigation", () => {
   });
 
   test("legacy /ua URLs are not served as a page", async ({ page }) => {
-    // The 308 to /uk is configured in vercel.json, so locally /ua is a plain 404.
+    // The 301 to /uk lives in public/_redirects (Cloudflare), so in the dev server /ua is a plain 404.
     await page.goto("/ua");
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
