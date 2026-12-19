@@ -50,7 +50,7 @@ entry point. Read it fully before touching code.
 3. **Pages are files:** `src/app/pages/*.page.ts` (default-export component). Routes are
    localized by `withLocalizedRoutes()`; build links with `i18n.path(...)`, never by hand.
 4. **API routes** are Nitro/H3 handlers in `src/server/routes/api/` (`name.method.ts`).
-   Secrets come from `process.env` (`RESEND_API_KEY`, `THEME_API_BASE_URL`).
+   Secrets come from `process.env` (`RESEND_API_KEY`, `ANDERSEND_API_KEY`, `THEME_API_BASE_URL`).
 5. **Tailwind v4:** there is NO `tailwind.config.js`. Tokens are Volt's unprefixed CSS
    variables (`--background`, `--surface`, `--primary`, …) mapped in `src/styles.css`.
    Use semantic utilities (`bg-surface`, `text-foreground`, `text-muted-foreground`,

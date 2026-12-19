@@ -45,7 +45,7 @@ ecosystem — all inside a single-page **interactive bento grid**.
 | ----------------------- | ------------------------------------------------- | ------------------------------------------ |
 | Vercel                  | Hosting + serverless functions                    | Nitro `vercel` preset (Analog)                  |
 | Palette Crafter API     | Generates harmonious color palettes for the theme randomizer (also Andrii's project) | `THEME_API_BASE_URL`, proxied via `/api/theme` |
-| Resend                  | Contact email sending                             | `RESEND_API_KEY`, used by `/api/send-email` |
+| Resend / Andersend      | Contact email sending (`CONTACT_EMAIL_PROVIDER`)  | `RESEND_API_KEY` or `ANDERSEND_API_KEY`, used by `/api/send-email` |
 | Medium RSS              | Latest articles, fetched at render time           | Feed of `@andriipap`                       |
 | GitHub API              | README/activity data for the community card       | Public, unauthenticated                    |
 | Glossa                  | Single source of all translations (also Andrii's project), loaded at build/render time | `src/app/i18n/project.ts` (Etyma loads the public catalogs; `GLOSSA_TOKEN` for tooling) |
