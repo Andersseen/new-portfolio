@@ -1,102 +1,148 @@
-# Andersseen Portfolio
+<div align="center">
 
-Personal frontend portfolio built with AnalogJS (Angular). An iCloud-inspired bento grid whose cards expand into modals, showcasing client work, open-source projects, articles and the author's own Angular ecosystem.
+<img src="./public/og-image.png" alt="Andrii Pap — frontend developer portfolio" width="100%" />
 
-Live site: [www.andriipap.dev](https://www.andriipap.dev/)
+<br />
 
-## Stack
+# Andrii Pap · Portfolio
 
-- **Framework:** [AnalogJS](https://analogjs.org/) 2.8 + Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on Cloudflare Workers
-- **UI:** [Volt UI](https://www.npmjs.com/package/@voltui/components) components, [Angular Movement](https://www.npmjs.com/package/angular-movement) animations, [Lumen Icons](https://www.npmjs.com/package/lumen-icons)
-- **i18n:** [Etyma](https://www.npmjs.com/package/@etyma/core) with catalogs served by Glossa (`/`, `/es`, `/uk`)
-- **Styling:** Tailwind CSS v4 on Volt's CSS variables, with a runtime palette generator
-- **Drag & reorder:** [Swapy](https://swapy.framer.wiki/) with IndexedDB persistence
-- **Tests:** Vitest and Playwright
+**An iCloud-style bento grid whose cards grow into modals — built with AnalogJS and the author's own Angular libraries.**
 
-## Features
+<br />
 
-- **Interactive bento grid** — cards can be reordered on desktop and persist their order in IndexedDB.
-- **Card-to-modal expansion** — the card itself grows into the dialog and shrinks back on close.
-- **i18n** — English, Spanish and Ukrainian from Glossa, with typed message ids.
-- **Theme randomizer** — harmonious palettes from a Palette Crafter proxy, with light/dark support.
-- **Contact form and globe** — social modal with a cobe globe and an email endpoint (Andersend).
-- **Accessible interactions** — keyboard operable, focus trapping and restoration, ARIA, reduced motion.
+[![CI](https://img.shields.io/github/actions/workflow/status/Andersseen/new-portfolio/cloudflare.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/Andersseen/new-portfolio/actions/workflows/cloudflare.yml)
+[![Angular 21.2](https://img.shields.io/badge/Angular-21.2-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
+[![AnalogJS 2.8](https://img.shields.io/badge/AnalogJS-2.8-C3002F?style=flat-square)](https://analogjs.org)
+[![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8B5CF6.svg?style=flat-square)](#-license)
 
-## Requirements
+**[🌐 Live site](https://www.andriipap.dev)** · **[🧭 Architecture](docs/ARCHITECTURE.md)** · **[📍 Project state](docs/STATE.md)** · **[🐛 Report a bug](https://github.com/Andersseen/new-portfolio/issues)**
 
-- Node.js 22.22+
-- pnpm 10+
+</div>
 
-## Installation
+---
+
+## 💡 What is this?
+
+The personal site of Andrii Pap, a frontend developer focused on Angular. Each card in the grid is a
+piece of work — client projects, open-source libraries, articles, experience, contact — and opens
+into a full modal in place, then shrinks back when you close it.
+
+It is also a **dogfooding project**: the interface is built with the author's own libraries, so the
+site doubles as their real-world test bed.
+
+| Library                                                              | Used for                               |
+| -------------------------------------------------------------------- | -------------------------------------- |
+| [Volt UI](https://voltui.dev) (`@voltui/components`)                 | UI components and theme tokens         |
+| [Angular Movement](https://www.npmjs.com/package/angular-movement)   | Card-to-modal and drawer motion        |
+| [Lumen Icons](https://www.npmjs.com/package/lumen-icons)             | Icons (per-icon subpath imports)       |
+| [Etyma](https://www.npmjs.com/package/@etyma/core) + Glossa          | Typed i18n with remote catalogs        |
+| [Andersend](https://github.com/Andersseen/andersend)                 | Transactional email for the contact form |
+| [Palette Crafter](https://palette-crafter.andersseen.dev)            | Runtime theme palettes                 |
+
+## ✨ Features
+
+|                                |                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| 🧱 **Bento grid**              | Reorder cards on desktop; the order persists in IndexedDB.                            |
+| 🪟 **Card-to-modal expansion** | The card itself grows into the dialog and returns to its slot on close.               |
+| 🌍 **Three languages**         | English (`/`), Spanish (`/es`) and Ukrainian (`/uk`), with compile-time-checked keys. |
+| 🎨 **Theme randomizer**        | Harmonious palettes on demand, in light and dark mode.                                |
+| ✉️ **Contact form**            | Honeypot, per-visitor rate limit and delivery through Andersend.                      |
+| ♿ **Accessible**              | Keyboard operable, focus trap and restore, ARIA, reduced-motion support.              |
+| ⚡ **Fast by default**         | Zoneless Angular, SSR and prerendered pages served as static assets.                  |
+
+## 🧰 Stack
+
+- **Framework:** [AnalogJS](https://analogjs.org) 2.8 + Angular 21.2 (standalone, zoneless, signals, SSR, prerendering), Vite 8
+- **Server:** Nitro (`cloudflare_module` preset) on Cloudflare Workers with static assets; API routes in `src/server/routes/api/`
+- **Styling:** Tailwind CSS v4 on Volt's CSS variables — no `tailwind.config.js`
+- **Drag & reorder:** [Swapy](https://swapy.framer.wiki/)
+- **Quality:** TypeScript strict, Vitest, Playwright, [OpenSpec](openspec/) for spec-driven changes
+
+## 🚀 Getting started
+
+**Requirements:** Node.js 22.22+ and pnpm 10+.
 
 ```bash
+git clone https://github.com/Andersseen/new-portfolio.git
+cd new-portfolio
 pnpm install
+cp .env.example .env   # fill in what you need, see below
+pnpm dev               # http://localhost:5173
 ```
 
-## Available scripts
+The build loads translations from Glossa, so it needs network access to the catalog service.
 
-| Command            | Action                                              |
-| :----------------- | :-------------------------------------------------- |
-| `pnpm dev`         | Start the dev server at `localhost:5173`            |
-| `pnpm build`       | Build and prerender; output in `dist/analog`     |
-| `pnpm check:i18n`  | Validate that the Glossa catalogs have the same keys |
-| `pnpm check`       | i18n validation + TypeScript check                  |
-| `pnpm test`        | Vitest unit tests                                   |
-| `pnpm test:e2e`    | Playwright (`PW_CHANNEL=chrome` uses installed Chrome) |
+## 📜 Scripts
 
-## Environment variables
+| Command           | What it does                                                         |
+| ----------------- | -------------------------------------------------------------------- |
+| `pnpm dev`        | Dev server at `localhost:5173`                                       |
+| `pnpm build`      | Production build and prerender of `/`, `/es`, `/uk` → `dist/analog` |
+| `pnpm check`      | Glossa key-parity check + TypeScript                                 |
+| `pnpm check:i18n` | Glossa key-parity check only                                         |
+| `pnpm test`       | Vitest unit tests                                                    |
+| `pnpm test:e2e`   | Playwright (`PW_CHANNEL=chrome` uses the installed Chrome)           |
+| `pnpm cf:preview` | Build and run the Worker locally with Wrangler                       |
+| `pnpm cf:deploy`  | Build and deploy the Worker (needs Cloudflare auth)                  |
 
-Create a `.env` file at the project root with the variables you need:
+## 🔐 Configuration
 
-### Theme API (required for theme randomizer)
+Non-secret runtime settings live in [`wrangler.jsonc`](wrangler.jsonc). Secrets are Worker secrets in
+production (`pnpm wrangler secret put <NAME>`) and `.env` locally. Never commit `.env`.
 
-```bash
-THEME_API_BASE_URL=https://palette-crafter.andersseen.dev
+| Name                     | Kind   | Purpose                                                                 |
+| ------------------------ | ------ | ----------------------------------------------------------------------- |
+| `THEME_API_BASE_URL`     | var    | Palette Crafter base URL, proxied by `/api/theme`                       |
+| `CONTACT_EMAIL_PROVIDER` | var    | `andersend` (production) or `resend` (rollback; default when unset)     |
+| `ANDERSEND_API_URL`      | var    | Andersend API base URL                                                  |
+| `CONTACT_FROM`           | var    | Sender address; must be allowed by Andersend                            |
+| `ANDERSEND_API_KEY`      | secret | Andersend sender key                                                    |
+| `RESEND_API_KEY`         | secret | Only for the `resend` rollback path                                     |
+| `GLOSSA_TOKEN`           | secret | Glossa tooling, only when public catalog delivery is disabled           |
+
+The contact endpoint uses exactly one provider and never falls back to the other. If the selected
+provider is not configured it answers with a 500 configuration error.
+
+## 🗂️ Project structure
+
+```text
+src/
+  app/
+    pages/        File-based routes (*.page.ts), localized by withLocalizedRoutes()
+    portfolio/    Grid, cards, modal service and the social / contact panel
+    data/         Grid content; every label comes from Glossa
+    theme/        Light/dark and palette randomization
+    shell/, seo/  App shell (navbar, layout) and meta / JSON-LD
+    i18n/         Etyma setup and the generated typed contract
+  server/
+    routes/api/   Nitro handlers: send-email, theme, articles
+    utils/        Contact validation and Andersend client, theme proxy
+tests/            Playwright specs
+openspec/         Current specs and change proposals
+docs/             Context, architecture, conventions and project state
 ```
 
-`THEME_API_BASE_URL` is used server-side by the Nitro proxy at `/api/theme`; the browser only calls the same-origin endpoint.
+## ☁️ Deployment
 
-### Email endpoint (optional)
+The site runs on the Cloudflare Worker `andriipap-dev` at **www.andriipap.dev** (the apex redirects
+to `www`). The [Cloudflare CI and deploy](.github/workflows/cloudflare.yml) workflow validates every
+pull request (check, unit tests, build, Wrangler dry run, e2e) and deploys passing commits on `main`
+through the `production` environment, followed by a smoke test.
 
-The contact email endpoint at `/api/send-email` sends through one provider, chosen by
-`CONTACT_EMAIL_PROVIDER` (a var in `wrangler.jsonc`):
+The workflow needs the `production` environment secrets `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` (a token scoped to Workers for this account). Redirects live in
+[`public/_redirects`](public/_redirects) and headers in [`public/_headers`](public/_headers).
 
-- `andersend` (production; [Andersend](https://github.com/Andersseen/andersend), the author's own
-  email API): needs the secret `ANDERSEND_API_KEY` plus the vars `ANDERSEND_API_URL` and
-  `CONTACT_FROM` (must be in Andersend's `ALLOWED_SENDERS`). Set the secret with
-  `pnpm wrangler secret put ANDERSEND_API_KEY`.
-- `resend` (rollback, and the value when the var is unset, e.g. locally): needs `RESEND_API_KEY`.
+## 🤝 Contributing
 
-Locally, put the secrets in `.env`. If the chosen provider is not configured, the endpoint
-returns a 500 configuration error. There is never a fallback from one provider to the other.
+This is a personal site, but issues and suggestions are welcome. Changes follow the workflow in
+[AGENTS.md](AGENTS.md): branch from `main` as `feature/<name>`, use OpenSpec for non-trivial work,
+and make sure `pnpm check`, `pnpm build` and `pnpm test` pass before opening a pull request.
 
-## Validation
+## 📄 License
 
-Before deploying, run the quality commands:
-
-```bash
-pnpm run check
-pnpm run build
-```
-
-`pnpm run check` runs the Glossa key-parity check and the TypeScript check. Also run `pnpm test` and, for UI changes, `pnpm test:e2e`.
-
-## Architecture notes
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture. In short:
-
-- `src/app/data/portfolio.ts` defines the grid data and takes a translate function, so every label comes from Glossa.
-- `src/app/portfolio/` holds the grid, cards, modal (`ModalService` + Angular Movement) and the social panel.
-- `src/app/theme/` handles light/dark and palette randomization; `src/server/` has the Nitro routes `/api/theme` and `/api/send-email`.
-
-## Deploy
-
-The existing Cloudflare Worker is `andriipap-dev`. Run `pnpm cf:preview` locally or `pnpm cf:deploy` for an authenticated manual deployment. GitHub Actions validates pull requests and deploys passing main commits through the `production` environment; a main-branch manual dispatch is also supported.
-
-Configure the GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (prefer production environment secrets). Create the token from the existing Worker's Settings > Builds > API token for external CI/CD, scoped to this Worker only. Never commit or log the token.
-
-Runtime theme configuration comes from `wrangler.jsonc`; configure optional contact credentials as Worker secrets. During migration, preserve the existing Vercel configuration as rollback until Cloudflare CI and the canonical domain are verified. See the [migration plan](openspec/changes/cloudflare-production-deploy/design.md).
-
-## License
-
-MIT — feel free to use the structure as inspiration, but replace the personal content and brand assets with your own.
+MIT for the code — feel free to use the structure as inspiration. The personal content, photos, CV
+and brand assets are not covered: replace them with your own.

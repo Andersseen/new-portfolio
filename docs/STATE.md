@@ -30,8 +30,10 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
   `/api/send-email` now has a bounded body, a `website` honeypot, a per-visitor rate limit
   (`CONTACT_LIMITER` binding) and `CONTACT_EMAIL_PROVIDER` (`resend` default | `andersend`).
   Andersend is called with a fetch client in `src/server/utils/contact.ts` (the SDK is not on npm
-  yet). `wrangler.jsonc` selects `andersend`; sending works once Andersend production is ready
-  and `ANDERSEND_API_KEY` is set on the Worker (until then the endpoint answers 500). Local note: `*.andersseen.dev` over IPv4 shows a bogus TLS certificate
+  yet). `wrangler.jsonc` selects `andersend`. Live since 2026-12-20: Andersend production deployed
+  (migrations 0007–0009, `readiness.configuration: valid`), project `portfolio` with a sender-preset
+  key stored as the Worker secret `ANDERSEND_API_KEY`, and a real submission from the live form
+  was confirmed in the owner's inbox. Local note: `*.andersseen.dev` over IPv4 shows a bogus TLS certificate
   (`core1.netops.test`) on this machine; run Node with `--dns-result-order=ipv6first`.
 
 - **Theme polish 3** — Volt's dark `--surface-elevated` (dropdowns/popovers), `--track` and the
