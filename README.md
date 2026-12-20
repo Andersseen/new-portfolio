@@ -19,7 +19,7 @@ Live site: [www.andriipap.dev](https://www.andriipap.dev/)
 - **Card-to-modal expansion** — the card itself grows into the dialog and shrinks back on close.
 - **i18n** — English, Spanish and Ukrainian from Glossa, with typed message ids.
 - **Theme randomizer** — harmonious palettes from a Palette Crafter proxy, with light/dark support.
-- **Contact form and globe** — social modal with a cobe globe and an email endpoint (Resend).
+- **Contact form and globe** — social modal with a cobe globe and an email endpoint (Andersend).
 - **Accessible interactions** — keyboard operable, focus trapping and restoration, ARIA, reduced motion.
 
 ## Requirements
@@ -58,13 +58,17 @@ THEME_API_BASE_URL=https://palette-crafter.andersseen.dev
 
 ### Email endpoint (optional)
 
-The contact email endpoint at `/api/send-email` uses Resend. If you want to enable it, add:
+The contact email endpoint at `/api/send-email` sends through one provider, chosen by
+`CONTACT_EMAIL_PROVIDER` (a var in `wrangler.jsonc`):
 
-```bash
-RESEND_API_KEY=re_xxxxxxxx
-```
+- `andersend` (production; [Andersend](https://github.com/Andersseen/andersend), the author's own
+  email API): needs the secret `ANDERSEND_API_KEY` plus the vars `ANDERSEND_API_URL` and
+  `CONTACT_FROM` (must be in Andersend's `ALLOWED_SENDERS`). Set the secret with
+  `pnpm wrangler secret put ANDERSEND_API_KEY`.
+- `resend` (rollback, and the value when the var is unset, e.g. locally): needs `RESEND_API_KEY`.
 
-If `RESEND_API_KEY` is missing, the endpoint returns a 500 configuration error.
+Locally, put the secrets in `.env`. If the chosen provider is not configured, the endpoint
+returns a 500 configuration error. There is never a fallback from one provider to the other.
 
 ## Validation
 

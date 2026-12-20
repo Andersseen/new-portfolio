@@ -16,7 +16,7 @@ src/app/
   i18n/                    Etyma definition + generated typed contract + injectAppI18n()
   theme/                   ThemeService, palette-vars, theme-api client, theme-transition
   seo/                     site origin constants and SeoService (head tags, JSON-LD)
-src/server/                Nitro: routes/api/{theme,send-email}, utils/theme-proxy
+src/server/                Nitro: routes/api/{theme,send-email}, utils/{theme-proxy,contact}
 src/assets/projects/       project screenshots imported as URLs
 public/                    static files, robots.txt, sitemap.xml, CV pdf
 ```
@@ -54,7 +54,10 @@ the social modal (`social-panel.ts`) holds the cobe globe and the contact form.
 
 ## Server
 
-- `POST /api/send-email` — validates, escapes and sends via Resend (`RESEND_API_KEY`).
+- `POST /api/send-email` — bounded body, validation, honeypot (`website`), per-visitor rate limit
+  (`CONTACT_LIMITER` binding), then one provider chosen by `CONTACT_EMAIL_PROVIDER`: Resend
+  (`RESEND_API_KEY`, rollback / unset) or Andersend (production) (`ANDERSEND_API_KEY`, `ANDERSEND_API_URL`,
+  `CONTACT_FROM`, stable idempotency key, no fallback). Logic in `src/server/utils/contact.ts`.
 - `GET /api/articles` — latest Medium articles (Workers-compatible RSS parsing); `ArticlesService` fetches it in the browser.
 - `GET|POST /api/theme` — proxies Palette Crafter (502 JSON on failure).
 

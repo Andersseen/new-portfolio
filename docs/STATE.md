@@ -26,6 +26,14 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## Recently completed (last few cycles)
 
+- **Contact form → Andersend** (OpenSpec `andersend-contact`) —
+  `/api/send-email` now has a bounded body, a `website` honeypot, a per-visitor rate limit
+  (`CONTACT_LIMITER` binding) and `CONTACT_EMAIL_PROVIDER` (`resend` default | `andersend`).
+  Andersend is called with a fetch client in `src/server/utils/contact.ts` (the SDK is not on npm
+  yet). `wrangler.jsonc` selects `andersend`; sending works once Andersend production is ready
+  and `ANDERSEND_API_KEY` is set on the Worker (until then the endpoint answers 500). Local note: `*.andersseen.dev` over IPv4 shows a bogus TLS certificate
+  (`core1.netops.test`) on this machine; run Node with `--dns-result-order=ipv6first`.
+
 - **Theme polish 3** — Volt's dark `--surface-elevated` (dropdowns/popovers), `--track` and the
   scrollbar tokens were mixed in oklch and turned maroon on neutral palettes; re-declared in oklab
   in `src/styles.css`. Randomize now uses a soft cross-dissolve (`runThemeTransition(..., 'fade')`)
@@ -433,7 +441,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## In progress / next up
 
-- Cloudflare Worker `andriipap-dev` already serves the portfolio. Add CI validation and main-only deployment, configure scoped credentials, verify first CI deployment and migrate www/apex DNS before disconnecting Vercel. No cutover or CI success is claimed yet.
+- Cloudflare Worker `andriipap-dev` serves `www.andriipap.dev` (apex 301s to www); Vercel is disconnected from Git. Still to do: configure the CI deploy secrets and verify the first CI deployment from `main`.
 
 - Finish the open `migrate-to-analog` tasks listed in the status section, then merge, verify
   on a Cloudflare Worker preview (CSP, `/ua` redirect, `/api/*`) and rename the repository.
@@ -462,7 +470,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 - `.env` exists locally with `THEME_API_BASE_URL` (Palette Crafter) — required
   for the theme randomizer. `RESEND_API_KEY` optional (email returns 500 without it).
-- The Worker currently deploys manually; the new GitHub Actions workflow will deploy passing main commits after production secrets are configured. The public domain still uses Vercel during cutover.
+- The Worker currently deploys manually; the new GitHub Actions workflow will deploy passing main commits after production secrets are configured. The DNS cutover from Vercel is done (www and apex are Worker custom domains).
 
 ## Session log (append newest first, keep ~10 entries, one line each)
 

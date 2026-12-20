@@ -167,6 +167,19 @@ interface Globe {
           </div>
         }
 
+        <!-- Honeypot: invisible to people and assistive tech, tempting to bots. Never labelled in the UI. -->
+        <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input
+            id="contact-website"
+            name="website"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+            [(ngModel)]="model['website']"
+          />
+        </div>
+
         <div aria-live="polite" aria-atomic="true" data-testid="social-contact-error">
           @if (status() === 'error') {
             <p
@@ -230,7 +243,7 @@ export class SocialPanel implements OnDestroy {
   protected readonly i18n = injectAppI18n();
   protected readonly status = signal<Status>('idle');
   protected readonly errorMessage = signal('');
-  protected readonly model: Record<string, string> = { name: '', email: '', message: '' };
+  protected readonly model: Record<string, string> = { name: '', email: '', message: '', website: '' };
   protected readonly fields = [
     { name: 'name', type: 'text', label: 'contact.nameLabel' },
     { name: 'email', type: 'email', label: 'contact.emailLabel' },
@@ -310,7 +323,7 @@ export class SocialPanel implements OnDestroy {
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error);
       this.status.set('success');
-      this.model['name'] = this.model['email'] = this.model['message'] = '';
+      this.model['name'] = this.model['email'] = this.model['message'] = this.model['website'] = '';
     } catch (error) {
       this.status.set('error');
       // Server messages are English diagnostics; show the localised generic one.
