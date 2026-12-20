@@ -6,7 +6,7 @@ Live site: [www.andriipap.dev](https://www.andriipap.dev/)
 
 ## Stack
 
-- **Framework:** [AnalogJS](https://analogjs.org/) 2.8 + Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on Vercel
+- **Framework:** [AnalogJS](https://analogjs.org/) 2.8 + Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on Cloudflare Workers
 - **UI:** [Volt UI](https://www.npmjs.com/package/@voltui/components) components, [Angular Movement](https://www.npmjs.com/package/angular-movement) animations, [Lumen Icons](https://www.npmjs.com/package/lumen-icons)
 - **i18n:** [Etyma](https://www.npmjs.com/package/@etyma/core) with catalogs served by Glossa (`/`, `/es`, `/uk`)
 - **Styling:** Tailwind CSS v4 on Volt's CSS variables, with a runtime palette generator
@@ -38,7 +38,7 @@ pnpm install
 | Command            | Action                                              |
 | :----------------- | :-------------------------------------------------- |
 | `pnpm dev`         | Start the dev server at `localhost:5173`            |
-| `pnpm build`       | Build and prerender; output in `.vercel/output`     |
+| `pnpm build`       | Build and prerender; output in `dist/analog`     |
 | `pnpm check:i18n`  | Validate that the Glossa catalogs have the same keys |
 | `pnpm check`       | i18n validation + TypeScript check                  |
 | `pnpm test`        | Vitest unit tests                                   |
@@ -91,7 +91,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture. In short:
 
 ## Deploy
 
-This project is configured for Vercel. Connect the repository and deploy from the `main` (or current) branch. Make sure the environment variables above are set in the Vercel dashboard.
+The existing Cloudflare Worker is `andriipap-dev`. Run `pnpm cf:preview` locally or `pnpm cf:deploy` for an authenticated manual deployment. GitHub Actions validates pull requests and deploys passing main commits through the `production` environment; a main-branch manual dispatch is also supported.
+
+Configure the GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (prefer production environment secrets). Create the token from the existing Worker's Settings > Builds > API token for external CI/CD, scoped to this Worker only. Never commit or log the token.
+
+Runtime theme configuration comes from `wrangler.jsonc`; configure optional contact credentials as Worker secrets. During migration, preserve the existing Vercel configuration as rollback until Cloudflare CI and the canonical domain are verified. See the [migration plan](openspec/changes/cloudflare-production-deploy/design.md).
 
 ## License
 

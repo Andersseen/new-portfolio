@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Product: Andersseen's multilingual personal portfolio and design-system showcase.
   Stack: AnalogJS 2.8 with Angular 21.2 (zoneless, SSR, prerendered), Vite 8, Nitro on
-    Vercel, Tailwind CSS v4, TypeScript strict mode, and pnpm on Node 22.22+.
+    Cloudflare Workers, Tailwind CSS v4, TypeScript strict mode, and pnpm on Node 22.22+.
   Dogfooding: UI is built with Volt UI, Angular Movement, Lumen Icons and Etyma (i18n
     backed by Glossa). Prefer them over new dependencies.
   Languages: English (default), Spanish, and Ukrainian (URL /uk) with enforced
