@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { VoltCard, VoltNativeButton } from '@voltui/components/quartz';
 
 import { injectAppI18n } from '../i18n/inject';
 
@@ -9,17 +10,19 @@ import { injectAppI18n } from '../i18n/inject';
 @Component({
   selector: 'app-not-found-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, VoltCard, VoltNativeButton],
   template: `
     <section class="flex min-h-[60vh] items-center justify-center px-4 py-16">
-      <div class="bg-surface shadow-tile w-full max-w-xl rounded-3xl p-8 text-center sm:p-12">
-        <h1 class="text-primary text-6xl font-bold sm:text-8xl">404</h1>
+      <volt-card class="shadow-tile w-full max-w-xl rounded-(--radius-tile) border-0 p-8 text-center sm:p-14">
+        <h1 class="font-heading text-8xl leading-none font-bold tracking-tighter text-foreground sm:text-9xl">404</h1>
         <a
+          voltButton
+          size="lg"
           [routerLink]="i18n.path('/')"
-          class="bg-primary text-primary-foreground mt-8 inline-flex min-h-11 items-center rounded-lg px-6 font-medium"
+          class="mt-8 min-h-11 rounded-full px-6"
           >{{ i18n.t('nav.home') }}</a
         >
-      </div>
+      </volt-card>
     </section>
   `,
 })

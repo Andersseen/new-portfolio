@@ -16,18 +16,23 @@ export class ModalService {
   readonly phase = signal<ModalPhase>('closed');
   /** Bounding rect of the card that was activated. */
   readonly rect = signal<DOMRect | null>(null);
-  /** Element to give focus back to on close. */
+  /** The card's button: where the exit flight lands, and what gets focus back. */
   readonly opener = signal<HTMLElement | null>(null);
+
+  /** The dialog leaves through the bottom instead of landing on its card, so the card is back already. */
+  private readonly dropped = signal(false);
 
   readonly isOpen = computed(() => this.item() !== null);
 
   /** True while `id` is the card shown as the modal (its tile stays empty meanwhile). */
   isCardHidden(id: string): boolean {
-    return this.item()?.id === id && this.phase() !== 'closed';
+    return this.item()?.id === id && this.phase() !== 'closed' && !this.dropped();
   }
 
   open(item: PortfolioItem, rect: DOMRect, opener: HTMLElement): void {
     if (this.phase() !== 'closed') return;
+    // Safari does not focus a clicked button, and Volt restores focus to what had it.
+    opener.focus({ preventScroll: true });
     this.rect.set(rect);
     this.opener.set(opener);
     this.item.set(item);
@@ -38,12 +43,15 @@ export class ModalService {
     if (this.phase() === 'entering') this.phase.set('open');
   }
 
-  close(): void {
+  /** The dialog has begun to close; it is gone at `finishExiting()`. */
+  startExiting(how: 'to-card' | 'dropped' = 'to-card'): void {
+    this.dropped.set(how === 'dropped');
     if (this.phase() === 'open' || this.phase() === 'entering') this.phase.set('exiting');
   }
 
   finishExiting(): void {
     this.phase.set('closed');
+    this.dropped.set(false);
     this.item.set(null);
     this.rect.set(null);
     this.opener.set(null);

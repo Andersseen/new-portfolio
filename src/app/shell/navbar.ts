@@ -13,13 +13,14 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import {
-  VoltButton,
+  VoltAvatar,
   VoltDropdownMenu,
   VoltDropdownMenuItem,
   VoltDropdownMenuLabel,
   VoltDropdownMenuSeparator,
   VoltDropdownMenuTrigger,
-} from '@voltui/components';
+  VoltNativeButton,
+} from '@voltui/components/quartz';
 import { filter } from 'rxjs';
 import { LmnChevronDownIcon } from 'lumen-icons/chevron-down';
 import { LmnGlobeAltIcon } from 'lumen-icons/globe-alt';
@@ -41,12 +42,13 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
   selector: 'app-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    VoltButton,
+    VoltAvatar,
     VoltDropdownMenu,
     VoltDropdownMenuItem,
     VoltDropdownMenuLabel,
     VoltDropdownMenuSeparator,
     VoltDropdownMenuTrigger,
+    VoltNativeButton,
     LmnChevronDownIcon,
     LmnGlobeAltIcon,
     LmnMoonIcon,
@@ -65,48 +67,56 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
       class="pointer-events-none absolute top-0 left-0 h-5 w-px"
     ></div>
     <nav
-      class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ease-in-out"
+      class="fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,padding] duration-300 ease-out motion-reduce:transition-none"
       [class]="stateClass()"
     >
       <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <button
+          voltButton
           type="button"
-          class="group flex min-h-11 cursor-pointer items-center gap-3 rounded-full"
+          variant="ghost"
+          class="group -ml-1.5 h-auto min-h-11 gap-3 rounded-full py-1 pr-1.5 pl-1.5 sm:pr-4"
           [attr.aria-label]="i18n.t('a11y.openAbout')"
           (click)="openAbout.emit()"
         >
-          <span
-            class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/30 ring-2 ring-primary/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-primary/50 group-hover:ring-primary/40 sm:size-10"
+          <!-- A plain image: Volt's avatar image stays hidden in prerendered HTML until hydration. -->
+          <volt-avatar
+            class="size-8 items-center justify-center bg-primary/30 ring-2 ring-primary/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-primary/50 group-hover:ring-primary/40 sm:size-10"
           >
             <img src="/logo.svg" alt="" width="40" height="40" fetchpriority="high" />
-          </span>
+          </volt-avatar>
           <span
-            class="hidden select-none text-lg font-bold text-foreground transition-colors group-hover:text-primary sm:block sm:text-xl"
+            class="font-heading hidden text-xl font-bold text-foreground select-none sm:block"
             >Andersseen Dev</span
           >
         </button>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <volt-button
-            variant="outline"
+        <div class="flex items-center gap-2">
+          <button
+            voltButton
+            type="button"
+            variant="ghost"
             size="sm"
-            class="language-trigger h-control-dense!"
+            class="language-trigger h-11! rounded-full bg-foreground/6 px-4 hover:bg-foreground/12"
             [voltDropdownMenu]="languageMenu"
             placement="bottom-end"
             data-testid="language-trigger"
-            [aria-label]="i18n.t('a11y.language')"
+            [attr.aria-label]="i18n.t('a11y.language')"
           >
-            <lmn-globe-alt slot="leading" [size]="16" />
-            <span class="uppercase">{{ i18n.locale() }}</span>
-            <lmn-chevron-down slot="trailing" [size]="16" />
-          </volt-button>
+            <lmn-globe-alt [size]="16" />
+            <span class="font-bold uppercase">{{ i18n.locale() }}</span>
+            <lmn-chevron-down [size]="16" />
+          </button>
 
-          <volt-button
+          <button
+            voltButton
+            type="button"
             id="theme-randomize"
-            variant="outline"
+            variant="ghost"
             size="icon"
+            class="size-11 rounded-full bg-foreground/6 hover:bg-foreground/12"
             data-testid="theme-randomize"
-            [aria-label]="i18n.t('a11y.randomizeTheme')"
+            [attr.aria-label]="i18n.t('a11y.randomizeTheme')"
             [attr.aria-busy]="theme.randomizing() ? 'true' : null"
             (click)="theme.randomize($event)"
           >
@@ -114,14 +124,17 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               [size]="20"
               [class]="theme.randomizing() ? 'animate-pulse motion-reduce:animate-none' : ''"
             />
-          </volt-button>
+          </button>
 
-          <volt-button
+          <button
+            voltButton
+            type="button"
             id="theme-toggle"
-            variant="outline"
+            variant="ghost"
             size="icon"
+            class="size-11 rounded-full bg-foreground/6 hover:bg-foreground/12"
             data-testid="theme-toggle"
-            [aria-label]="i18n.t('a11y.toggleTheme')"
+            [attr.aria-label]="i18n.t('a11y.toggleTheme')"
             (click)="theme.toggle($event)"
           >
             @if (theme.mode() === 'dark') {
@@ -130,7 +143,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               <!-- The crescent's mass sits low-left of its box; nudge it to look centred. -->
               <lmn-moon [size]="20" class="translate-x-px -translate-y-px" />
             }
-          </volt-button>
+          </button>
         </div>
       </div>
 
@@ -162,8 +175,8 @@ export class Navbar {
   private readonly scrolled = signal(false);
   protected readonly stateClass = computed(() =>
     this.scrolled()
-      ? 'bg-background/80 backdrop-blur-lg shadow-lg border-border/50 py-2'
-      : 'bg-transparent border-transparent shadow-none py-4',
+      ? 'material-bar border-border/50 py-2'
+      : 'bg-transparent border-transparent py-4',
   );
 
   private readonly topMarker = viewChild.required<ElementRef<HTMLElement>>('topMarker');
