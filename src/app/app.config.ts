@@ -8,7 +8,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideEtymaAnalog, withLocalizedRoutes } from '@etyma/analog';
 import { SITE_ORIGIN } from './seo/site';
 import { provideEtyma } from '@etyma/angular';
-import { provideVoltTheme } from '@voltui/components';
+import { provideVoltTheme } from '@voltui/components/quartz';
 import { provideMovement } from 'angular-movement';
 
 import { i18n } from './i18n/i18n';

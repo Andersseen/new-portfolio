@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,8 +13,18 @@ import {
   viewChild,
   OnDestroy,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { VoltButton, VoltSpinner } from '@voltui/components';
+import { FormsModule, type NgForm } from '@angular/forms';
+import {
+  VoltAlert,
+  VoltAlertDescription,
+  VoltButton,
+  VoltFormField,
+  VoltInput,
+  VoltLabel,
+  VoltNativeButton,
+  VoltSpinner,
+  VoltTextarea,
+} from '@voltui/components/quartz';
 import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
 import { LmnCheckIcon } from 'lumen-icons/check';
 import { LmnCheckCircleIcon } from 'lumen-icons/check-circle';
@@ -28,6 +38,7 @@ import { LmnUserIcon } from 'lumen-icons/user';
 import type { SocialLink } from '../data/portfolio.types';
 import { injectAppI18n } from '../i18n/inject';
 import { ThemeService } from '../theme/theme.service';
+import { BrandIcon } from '../ui/brand-icon';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
@@ -40,9 +51,17 @@ interface Globe {
   selector: 'app-social-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BrandIcon,
     FormsModule,
+    VoltAlert,
+    VoltAlertDescription,
     VoltButton,
+    VoltFormField,
+    VoltInput,
+    VoltLabel,
+    VoltNativeButton,
     VoltSpinner,
+    VoltTextarea,
     LmnArrowUpRightIcon,
     LmnCheckIcon,
     LmnCheckCircleIcon,
@@ -75,10 +94,12 @@ interface Globe {
           @for (link of links(); track link.url) {
             <li>
               <a
+                voltButton
+                variant="ghost"
                 [href]="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="group bg-muted hover:bg-border focus-visible:ring-ring flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-foreground transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                class="group min-h-12 w-full justify-start gap-2.5 rounded-(--radius-cell) bg-muted hover:bg-foreground/12 px-3.5 text-foreground"
               >
                 <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
                   @switch (link.icon) {
@@ -89,16 +110,11 @@ interface Globe {
                       <lmn-rss [size]="20" />
                     }
                     @default {
-                      <!-- Brand glyph painted with the text colour through a mask. -->
-                      <span
-                        class="block size-5 bg-current"
-                        [style.mask]="brandMask(link.icon)"
-                        [style.-webkit-mask]="brandMask(link.icon)"
-                      ></span>
+                      <app-brand-icon [slug]="link.icon" [mono]="true" />
                     }
                   }
                 </span>
-                <span class="min-w-0 flex-1 truncate">{{ link.label }}</span>
+                <span class="min-w-0 flex-1 truncate text-left">{{ link.label }}</span>
                 <lmn-arrow-up-right
                   [size]="14"
                   class="text-muted-foreground shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
@@ -111,35 +127,37 @@ interface Globe {
 
       <!-- Right: the contact form. -->
       <form
+        #form="ngForm"
         class="order-1 flex min-w-0 flex-col gap-5 md:order-2"
         data-testid="social-contact-form"
         [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-        (ngSubmit)="submit()"
+        (ngSubmit)="submit(form)"
       >
         @for (field of fields; track field.name) {
-          <div class="flex flex-col gap-2" data-reveal>
-            <label [for]="'contact-' + field.name" class="flex items-baseline justify-between text-sm font-semibold text-foreground">
-              {{ i18n.t(field.label) }}
+          <volt-form-field data-reveal>
+            <div class="flex items-baseline justify-between">
+              <volt-label>{{ i18n.t(field.label) }}</volt-label>
               @if (field.name === 'message') {
-                <span class="text-xs font-normal text-muted-foreground tabular-nums" aria-hidden="true">
+                <span class="text-xs text-muted-foreground tabular-nums" aria-hidden="true">
                   {{ model['message'].length }}/5000
                 </span>
               }
-            </label>
-            <div class="relative">
-              @if (field.name === 'message') {
-                <textarea
-                  [id]="'contact-' + field.name"
-                  [name]="field.name"
-                  [attr.name]="field.name"
-                  [(ngModel)]="model[field.name]"
-                  required
-                  maxlength="5000"
-                  rows="5"
-                  [disabled]="locked()"
-                  [class]="control + ' min-h-32 resize-none py-3'"
-                ></textarea>
-              } @else {
+            </div>
+            @if (field.name === 'message') {
+              <volt-textarea
+                [id]="'contact-' + field.name"
+                [name]="field.name"
+                [(ngModel)]="model[field.name]"
+                required
+                maxlength="5000"
+                size="lg"
+                resize="none"
+                [rows]="5"
+                [disabled]="locked()"
+              />
+            } @else {
+              <!-- Volt's input has no slot for an icon, so it is laid over the padding. -->
+              <div class="relative">
                 <span
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted-foreground"
@@ -150,21 +168,22 @@ interface Globe {
                     <lmn-user [size]="16" />
                   }
                 </span>
-                <input
+                <volt-input
                   [id]="'contact-' + field.name"
                   [name]="field.name"
-                  [attr.name]="field.name"
                   [type]="field.type"
                   [autocomplete]="field.name"
                   [(ngModel)]="model[field.name]"
                   required
+                  [email]="field.name === 'email'"
                   [maxlength]="field.name === 'email' ? 254 : 100"
+                  size="lg"
+                  class="pl-10"
                   [disabled]="locked()"
-                  [class]="control + ' h-12 pl-10'"
                 />
-              }
-            </div>
-          </div>
+              </div>
+            }
+          </volt-form-field>
         }
 
         <!-- Honeypot: invisible to people and assistive tech, tempting to bots. Never labelled in the UI. -->
@@ -180,28 +199,25 @@ interface Globe {
           />
         </div>
 
-        <div aria-live="polite" aria-atomic="true" data-testid="social-contact-error">
+        <!-- Always in the DOM, so it is announced. Empty, the margin cancels the gap it would add. -->
+        <div aria-live="polite" aria-atomic="true" data-testid="social-contact-error" [class]="status() === 'error' || status() === 'success' ? '' : '-mt-5'">
           @if (status() === 'error') {
-            <p
-              class="border-error/40 bg-error/10 flex items-start gap-2.5 rounded-xl border p-3 text-sm text-foreground"
-            >
-              <lmn-exclamation-circle [size]="20" class="text-error mt-px shrink-0" />
-              {{ errorMessage() }}
-            </p>
+            <volt-alert variant="destructive">
+              <lmn-exclamation-circle slot="icon" [size]="16" />
+              <volt-alert-description><p>{{ errorMessage() }}</p></volt-alert-description>
+            </volt-alert>
           } @else if (status() === 'success') {
-            <p
-              class="border-success/40 bg-success/10 flex items-start gap-2.5 rounded-xl border p-3 text-sm text-foreground"
-            >
-              <lmn-check-circle [size]="20" class="text-success mt-px shrink-0" />
-              {{ i18n.t('contact.sent') }}
-            </p>
+            <volt-alert variant="success">
+              <lmn-check-circle slot="icon" [size]="16" />
+              <volt-alert-description><p>{{ i18n.t('contact.sent') }}</p></volt-alert-description>
+            </volt-alert>
           }
         </div>
 
         <volt-button
           type="submit"
           size="lg"
-          class="w-full"
+          class="w-full rounded-(--radius-cell)"
           data-reveal
           [disabled]="status() === 'loading' || status() === 'success'"
         >
@@ -250,14 +266,11 @@ export class SocialPanel implements OnDestroy {
     { name: 'message', type: 'textarea', label: 'contact.messageLabel' },
   ] as const;
 
-  /** Shared field styling: a soft well that lifts and rings on focus, and turns red once touched and invalid. */
-  protected readonly control =
-    'border-border bg-muted/50 hover:border-input focus-visible:border-ring focus-visible:ring-ring/40 user-invalid:border-error user-invalid:focus-visible:ring-error/40 block w-full rounded-xl border px-4 text-base text-foreground transition focus-visible:ring-4 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
-
   /** The form is read-only while sending and once sent. */
   protected readonly locked = computed(() => this.status() === 'loading' || this.status() === 'success');
 
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
   private readonly theme = inject(ThemeService);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('globe');
   private globe: Globe | null = null;
@@ -307,11 +320,13 @@ export class SocialPanel implements OnDestroy {
     this.globe?.destroy();
   }
 
-  protected brandMask(icon: string): string {
-    return `url(https://cdn.simpleicons.org/${icon}) center / contain no-repeat`;
-  }
-
-  protected async submit(): Promise<void> {
+  protected async submit(form: NgForm): Promise<void> {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      const first = this.fields.find(({ name }) => form.controls[name]?.invalid);
+      if (first) this.document.getElementById(`contact-${first.name}`)?.focus();
+      return;
+    }
     this.status.set('loading');
     this.errorMessage.set('');
     try {
@@ -323,7 +338,9 @@ export class SocialPanel implements OnDestroy {
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error);
       this.status.set('success');
-      this.model['name'] = this.model['email'] = this.model['message'] = this.model['website'] = '';
+      const empty = { name: '', email: '', message: '', website: '' };
+      Object.assign(this.model, empty);
+      form.resetForm(empty); // back to untouched, or the emptied fields would read as errors
     } catch (error) {
       this.status.set('error');
       // Server messages are English diagnostics; show the localised generic one.

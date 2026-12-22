@@ -6,7 +6,7 @@
 > update "In progress", add discoveries to "Known issues". Keep it short —
 > delete stale entries instead of letting them pile up. Update the date below.
 
-**Last updated:** 2026-12-18 · **Branch state:** `feature/cloudflare-production-deploy` — migration in progress
+**Last updated:** 2026-12-22 · **Branch state:** `feature/volt-ui-polish`
 
 ## Status: 🚧 Migration to AnalogJS nearly complete
 
@@ -25,6 +25,29 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 7.x (merge, verify production, rename the repo).
 
 ## Recently completed (last few cycles)
+
+- **Apple-style visual pass** (OpenSpec `apple-visual-polish`) — a tile is an app's widget and the
+  dialog is that app opened: same icon, accent (`portfolio/identity.ts`) and heading face. Tiles show
+  real content (screenshots, app icons, logos, a lead article) and adapt to their slot with container
+  queries, since dragging can put any tile in a 1- or 2-column slot. Modals have hierarchy instead of
+  equal boxes. Phone modals and the About sheet can be dragged down to close (`ui/sheet-drag.ts`, maths
+  in `ui/gesture.ts`). The tiles' text links are gone, so `portfolio.actions.*` in Glossa is unused.
+  Not checked on a physical phone or in Safari/Firefox. The Social globe cannot be judged in headless
+  Chromium (it renders black).
+
+- **Full Volt UI adoption on Quartz** (OpenSpec `volt-ui-adoption`) — Volt 1.6 → 1.8, every import from
+  `@voltui/components/quartz`. Cards, tabs, chips, links, form fields, alerts, separators and both
+  dialogs are Volt's now; the hand-written focus traps are gone. The `soft` style is really loaded
+  (`presets/volt-soft.css`; before, only `sharp` was), so corners are rounder. An empty contact form is no
+  longer sent. Volt's skills and MCP server are installed. Gaps and a ready prompt for the Volt
+  repository: `docs/feedback/volt-ui-next-minor.md`. Open: visible error texts for the contact fields
+  need Glossa keys.
+
+- **Project skill `apple-fluid-ui`** — `.claude/skills/apple-fluid-ui/`: Apple-style motion, depth and
+  type guidance rewritten for Angular Movement, Volt UI and Lumen (from emilkowalski/skills, MIT).
+  Hand-written, Claude Code only, not in the Agentyx lock.
+  Library gaps found on the way are written up as a prompt for the next Angular Movement minor in
+  `docs/feedback/angular-movement-next-minor.md`.
 
 - **Contact form → Andersend** (OpenSpec `andersend-contact`) —
   `/api/send-email` now has a bounded body, a `website` honeypot, a per-visitor rate limit

@@ -10,7 +10,7 @@ export function toVars({ theme }: ThemeApiSuccessResponse): Record<string, strin
     '--foreground': fg,
     '--surface': bg,
     '--surface-foreground': fg,
-    '--muted': mix(bg, 90, fg),
+    '--muted': mix(bg, 94, fg),
     '--muted-foreground': mix(fg, 70, bg),
     '--border': mix(bg, 84, fg),
     '--input': mix(fg, 45, bg),

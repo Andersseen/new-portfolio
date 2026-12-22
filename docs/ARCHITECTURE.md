@@ -10,6 +10,7 @@ src/styles.css             Tailwind v4 + Volt themes + palette overrides + loade
 src/app/
   app.ts, app.config.ts    shell (navbar, router outlet, footer, about drawer) and providers
   pages/                   *.page.ts routes: index.page.ts, [...not-found].page.ts
+  ui/                      stand-ins for atoms Volt lacks, sheet dragging and the dialogs' shared motion
   shell/                   navbar, footer, about-drawer
   portfolio/               grid, cards, card contents, modal, modal details, social panel, ModalService
   data/                    portfolio.ts (items from translations), types, IndexedDB order store
@@ -48,9 +49,22 @@ from IndexedDB (`portfolio-db`, store `kv`, key `card-order`) and, on viewports 
 enables Swapy drag reorder (slot = grid cell, `data-swapy-item` on the card host).
 Activating a card calls `ModalService.open(item, rect, opener)`; `PortfolioModal` animates
 its shell from the card rect to the resting rect with Angular Movement's `MoveAnimator`
-(and back on close), traps focus, closes on Escape and restores focus to the opener. The
+(and back on close). The
 phases are `closed → entering → open → exiting`. Modal bodies live in `modal-details.ts`;
 the social modal (`social-panel.ts`) holds the cobe globe and the contact form.
+
+`PortfolioModal` and `AboutDrawer` are Volt UI dialogs (Quartz engine). Volt owns focus, Escape, the
+backdrop click, the scroll lock and the inert background; `portfolio-modal-panel.ts` and `AboutSheet`
+own geometry and motion. Volt removes a closing dialog when the animation on its content ends, or
+after 400 ms, so exits start from `onOverlayExit` and last `OVERLAY_EXIT_MS`. `role="dialog"` is on
+Volt's full-screen wrapper; the visible surface is `[data-volt-dialog-content]`.
+
+Below 640 px the modal is a bottom sheet, like About. `SheetDrag` (`ui/sheet-drag.ts`) lets the header
+pull it down; on release it springs back or calls `VoltDialogRef.close()`, and the exit then leaves
+through the bottom (`leave()`) instead of flying to the card.
+
+A tile and its dialog share an icon and an accent (`portfolio/identity.ts`). Tile content is laid out
+with container queries (`@xl:` = a two-column slot), because reordering changes a tile's width.
 
 ## Server
 

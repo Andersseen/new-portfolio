@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { LmnArrowRightIcon } from 'lumen-icons/arrow-right';
 import { LmnGithubIcon } from 'lumen-icons/github';
 import { LmnRssIcon } from 'lumen-icons/rss';
-import { LmnSparklesIcon } from 'lumen-icons/sparkles';
 
 import type {
   ArticlesDetails,
+  CommunityDetails,
   EcosystemPackage,
   PortfolioItem,
   ProjectDetail,
@@ -13,162 +12,145 @@ import type {
   SocialLink,
   StackItem,
 } from '../data/portfolio.types';
+import { BrandIcon } from '../ui/brand-icon';
+import { Glyph } from '../ui/glyph';
+import { IconTile, accentAt } from '../ui/icon-tile';
 
-/** The "Open" affordance at the bottom of a tile. */
-@Component({
-  selector: 'app-card-action',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LmnArrowRightIcon],
-  template: `
-    <div
-      class="flex items-center gap-2 text-sm font-semibold text-foreground transition-colors group-hover:text-primary"
-    >
-      {{ label() }}
-      <span class="transition-transform group-hover:translate-x-1">
-        <lmn-arrow-right [size]="16" />
-      </span>
-    </div>
-  `,
-})
-export class CardAction {
-  readonly label = input.required<string>();
-}
+// Three windows, fanned out. Hover opens the fan a little: the tile holds more than it shows.
+const FAN = [
+  'left-0 top-[14%] -rotate-6 group-hover:-translate-x-[5%] group-hover:-rotate-9',
+  'right-0 top-[8%] rotate-6 group-hover:translate-x-[5%] group-hover:rotate-9',
+  'left-1/2 top-[26%] -translate-x-1/2 group-hover:-translate-y-[5%]',
+] as const;
 
-/** What each tile shows under its title: a few rows that tease the modal. */
+/**
+ * What each tile shows under its title: a glance at the content of its dialog. It is laid out for
+ * the slot the tile is in (`@xl:` is a two-column slot), not for the viewport.
+ */
 @Component({
   selector: 'app-card-content',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CardAction,
-    LmnGithubIcon,
-    LmnRssIcon,
-    LmnSparklesIcon,
-  ],
+  imports: [BrandIcon, Glyph, IconTile, LmnGithubIcon, LmnRssIcon],
   template: `
     @switch (item().type) {
       @case ('projects') {
-        <div class="mt-1 mb-3 flex flex-col gap-2.5">
+        <ul class="hidden max-w-[36%] flex-col gap-2 @xl:flex">
           @for (project of projects(); track project.title) {
-            <div class="flex items-center gap-2 rounded-xl bg-muted px-3 py-2">
+            <li class="flex items-center gap-2.5 text-sm font-medium text-foreground">
               <span class="size-1.5 shrink-0 rounded-full bg-primary"></span>
-              <span class="flex-1 truncate text-sm font-medium text-foreground">{{
-                project.title
-              }}</span>
-              <span class="flex shrink-0 gap-1.5">
-                @for (tech of project.tech.slice(0, 2); track tech; let j = $index) {
-                  <span
-                    class="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-foreground"
-                    [class.hidden]="j > 0"
-                    [class.sm:inline]="j > 0"
-                    >{{ tech }}</span
-                  >
-                }
-              </span>
-            </div>
+              <span class="truncate">{{ project.title }}</span>
+            </li>
+          }
+        </ul>
+        <div
+          aria-hidden="true"
+          class="relative -mx-1 -mb-6 h-44 @xl:absolute @xl:inset-y-6 @xl:right-18 @xl:mx-0 @xl:mb-0 @xl:h-auto @xl:w-[46%]"
+        >
+          @for (project of shots(); track project.title; let i = $index) {
+            <img
+              [src]="project.image.src"
+              [width]="project.image.width"
+              [height]="project.image.height"
+              alt=""
+              draggable="false"
+              [class]="
+                'ring-border/60 absolute aspect-16/10 h-auto w-[72%] rounded-(--radius-cell) object-cover object-top shadow-xl ring-1 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ' +
+                fan[i]
+              "
+            />
           }
         </div>
-        <app-card-action [label]="item().actionLabel ?? ''" />
+      }
+      @case ('community') {
+        <div class="grid grid-cols-4 gap-2.5 @xl:grid-cols-8">
+          @for (entry of openSource(); track entry.organization; let i = $index) {
+            <app-icon-tile size="fill" class="h-12 @xl:h-20" [accent]="accent(i)">
+              <app-glyph [name]="entry.icon" [size]="24" />
+            </app-icon-tile>
+          }
+        </div>
+        <dl class="mt-4 flex justify-between gap-3">
+          @for (stat of stats(); track stat.label) {
+            <div class="flex min-w-0 flex-col-reverse">
+              <dt class="truncate text-xs text-muted-foreground">{{ stat.label }}</dt>
+              <dd class="font-heading text-xl leading-tight font-bold text-foreground tabular-nums">
+                {{ stat.count }}
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+      @case ('design') {
+        <ul [class]="group">
+          @for (pkg of packages(); track pkg.title; let i = $index) {
+            <li [class]="row">
+              <app-glyph [name]="pkg.icon" [size]="16" class="text-muted-foreground" />
+              <span class="truncate font-mono text-xs text-foreground sm:text-[0.8125rem]">{{ pkg.title }}</span>
+            </li>
+          }
+        </ul>
       }
       @case ('services') {
-        <div class="mt-2 mb-3 flex flex-wrap gap-2">
+        <ul [class]="group">
           @for (service of services(); track service.text) {
-            <span
-              class="inline-block rounded-full border border-border bg-muted px-3 py-1.5 text-sm font-semibold text-foreground"
-              >{{ service.text }}</span
-            >
+            <li [class]="row">
+              <app-glyph [name]="service.icon" [size]="16" class="text-muted-foreground" />
+              <span class="truncate text-sm font-medium text-foreground">{{ service.text }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @case ('social') {
+        <div class="grid min-h-44 flex-1 grid-cols-2 gap-2.5 @xl:grid-cols-4">
+          @for (link of links(); track link.url) {
+            <div class="flex flex-col justify-between rounded-(--radius-cell) bg-muted p-3.5 text-foreground">
+              @switch (link.icon) {
+                @case ('github') {
+                  <lmn-github [size]="24" class="self-start" />
+                }
+                @case ('blog') {
+                  <lmn-rss [size]="24" class="self-start" />
+                }
+                @default {
+                  <app-brand-icon [slug]="link.icon" [size]="24" [mono]="true" />
+                }
+              }
+              <span class="text-sm font-medium">{{ link.label }}</span>
+            </div>
           }
         </div>
       }
       @case ('stack') {
-        <div class="mt-2 mb-3 flex flex-wrap gap-3">
+        <ul class="grid grid-cols-4 gap-2.5 @xl:grid-cols-6">
           @for (tech of stack(); track tech.name) {
-            <span
-              class="inline-flex items-center gap-1.5 rounded-lg bg-muted px-3 py-1.5 text-sm text-foreground"
-            >
-              <img
-                [src]="'https://cdn.simpleicons.org/' + tech.icon"
-                alt=""
-                width="16"
-                height="16"
-                class="opacity-80"
-              />
-              {{ tech.name }}
-            </span>
+            <li class="flex h-12 flex-col items-center justify-center gap-1.5 rounded-(--radius-cell) bg-muted text-foreground @xl:h-20">
+              <app-brand-icon [slug]="tech.icon" [size]="24" />
+              <span class="sr-only text-xs @xl:not-sr-only">{{ tech.name }}</span>
+            </li>
           }
-        </div>
-      }
-      @case ('social') {
-        <div class="mt-2 flex flex-col items-center gap-5">
-          <div class="flex justify-center gap-5">
-            @for (link of links(); track link.url) {
-              <div class="flex flex-col items-center gap-2">
-                <span
-                  class="flex size-12 items-center justify-center overflow-hidden rounded-xl bg-muted text-foreground"
-                  aria-hidden="true"
-                >
-                  @switch (link.icon) {
-                    @case ('github') {
-                      <lmn-github [size]="24" />
-                    }
-                    @case ('blog') {
-                      <lmn-rss [size]="24" />
-                    }
-                    @default {
-                      <img
-                        [src]="'https://cdn.simpleicons.org/' + link.icon + '/currentColor'"
-                        alt=""
-                        width="24"
-                        height="24"
-                        class="opacity-80"
-                      />
-                    }
-                  }
-                </span>
-                <span class="text-xs font-medium text-muted-foreground">{{ link.label }}</span>
-              </div>
-            }
-          </div>
-        </div>
+        </ul>
       }
       @case ('articles') {
-        <div class="mt-2 mb-1 flex min-h-0 flex-1 flex-col">
-          <div class="min-h-0 flex-1 space-y-2 overflow-hidden">
-            @if (articles().labels.heading) {
-              <p class="text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-                {{ articles().labels.heading }}
+        <div class="flex min-h-0 flex-1 flex-col gap-4 @xl:flex-row @xl:items-end @xl:gap-8">
+          @if (lead(); as article) {
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium text-muted-foreground">{{ articles().labels.heading }}</p>
+              <p class="font-heading mt-1.5 line-clamp-3 text-xl leading-tight font-bold text-balance text-foreground @xl:text-2xl">
+                {{ article.title }}
               </p>
-            }
-            @for (article of articles().articles.slice(0, 2); track article.title) {
-              <div class="rounded-xl bg-muted px-3 py-2">
-                <p class="truncate text-sm font-medium text-foreground">{{ article.title }}</p>
-                <p class="truncate text-xs text-muted-foreground">{{ article.description }}</p>
-              </div>
-            }
-          </div>
-          <div class="mt-3"><app-card-action [label]="item().actionLabel ?? ''" /></div>
-        </div>
-      }
-      @case ('community') {
-        <div class="mt-3 flex flex-col gap-2">
-          <app-card-action [label]="item().actionLabel ?? ''" />
-        </div>
-      }
-      @case ('design') {
-        <div class="mt-1 mb-2 flex flex-col gap-1">
-          @for (pkg of packages().slice(0, 3); track pkg.title) {
-            <div class="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-1">
-              <span
-                class="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
-                aria-hidden="true"
-                ><lmn-sparkles [size]="12"
-              /></span>
-              <span class="flex-1 truncate font-mono text-xs font-medium text-foreground sm:text-sm">{{
-                pkg.title
-              }}</span>
+              <p class="mt-2 line-clamp-2 hidden text-sm leading-relaxed text-muted-foreground @xl:[display:-webkit-box]">
+                {{ article.description }}
+              </p>
             </div>
           }
+          <ul class="min-w-0 flex-1">
+            @for (article of rest(); track article.title; let last = $last) {
+              <li [class]="'border-t border-border/70 pt-2.5 pb-2.5 @xl:first:border-t-0 @xl:last:pb-0 ' + (last ? 'hidden @xl:block' : '')">
+                <p class="line-clamp-2 text-sm leading-snug font-medium text-foreground">{{ article.title }}</p>
+              </li>
+            }
+          </ul>
         </div>
-        <app-card-action [label]="item().actionLabel ?? ''" />
       }
     }
   `,
@@ -176,10 +158,39 @@ export class CardAction {
 export class CardContent {
   readonly item = input.required<PortfolioItem>();
 
+  protected readonly fan = FAN;
+  protected readonly accent = accentAt;
+  /** An inset grouped list; in a wide slot it becomes two columns. */
+  protected readonly group =
+    'overflow-hidden rounded-(--radius-cell) bg-muted @xl:grid @xl:grid-cols-2';
+  protected readonly row =
+    'flex h-10 items-center gap-3 px-3.5 shadow-[inset_0_-1px_0_var(--color-border)] last:shadow-none @xl:h-14';
+
   protected readonly projects = computed(() => (this.item().details ?? []) as ProjectDetail[]);
+  /** Back to front, so the first project ends up on top. */
+  protected readonly shots = computed(() => this.projects().slice(0, 3).reverse());
   protected readonly packages = computed(() => (this.item().details ?? []) as EcosystemPackage[]);
   protected readonly services = computed(() => (this.item().content ?? []) as ServiceItem[]);
   protected readonly stack = computed(() => (this.item().content ?? []) as StackItem[]);
   protected readonly links = computed(() => (this.item().content ?? []) as SocialLink[]);
+
   protected readonly articles = computed(() => this.item().details as ArticlesDetails);
+  protected readonly lead = computed(() => this.articles().articles[0]);
+  protected readonly rest = computed(() => this.articles().articles.slice(1, 4));
+
+  private readonly community = computed(() => this.item().details as CommunityDetails);
+  protected readonly openSource = computed(() =>
+    this.community().items.filter(({ category }) => category === 'projects').slice(0, 8),
+  );
+  protected readonly stats = computed(() => {
+    const { items, labels } = this.community();
+    return [
+      { category: 'projects', label: labels.projectsTab },
+      { category: 'templates', label: labels.templatesTab },
+      { category: 'games', label: labels.gamesTab },
+    ].map(({ category, label }) => ({
+      label,
+      count: items.filter((entry) => entry.category === category).length,
+    }));
+  });
 }

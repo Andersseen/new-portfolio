@@ -9,7 +9,13 @@ consistent.
   `effect`; no reliance on zone.js).
 - `input()`, `output()`, `viewChild()` and `inject()` — no decorators for those, no
   constructor injection. Control flow with `@if/@for/@switch`.
-- UI building blocks come from Volt UI; motion from Angular Movement (`MoveAnimator` or
+- Every atom Volt UI has (card, tabs, badge, button and link, field, alert, dialog, drawer…) is
+  Volt's, imported from `@voltui/components/quartz` and adjusted through `class`. If Volt lacks it,
+  keep one stand-in in `src/app/ui/` and add it to `docs/feedback/volt-ui-next-minor.md`.
+- Links and buttons are native elements with `voltButton`. Dialogs are `voltDialogRoot`; do not write
+  focus traps, Escape handlers or scroll locks. Animate their exit with `onOverlayExit`
+  (`src/app/ui/overlay-motion.ts`), within 400 ms.
+- Motion comes from Angular Movement (`MoveAnimator` or
   the `move*` directives, which already respect `prefers-reduced-motion` — when animating
   with `MoveAnimator`, commit the end state yourself because a skipped animation does not);
   icons from Lumen (`lumen-icons/<name>`, one import per icon).
@@ -35,6 +41,12 @@ consistent.
 - Palette overrides live in `src/styles.css` under `:root[data-theme='…'][data-color]`
   (specificity must beat Volt's presets). Keep text/background pairs at WCAG AA — the
   Playwright a11y audit checks contrast in both themes.
+- Radii: `rounded-(--radius-tile)`, `-(--radius-cell)`, `-(--radius-icon)`, nested in that order.
+  Write them in this form: Volt's class merge recognises it and drops its own radius.
+- Inside a tile use container variants (`@xl:`), never viewport ones: a tile can be in any slot.
+- Third-party logos go through `app-brand-icon`, or near-black ones vanish in dark mode. Icons named
+  in data go through `app-glyph`.
+- Tighten tracking only on Outfit at `text-3xl` and up; smaller, its word spaces close.
 - Fonts: Inter (`font-sans`), Outfit (`font-heading`) via @fontsource in `styles.css`.
 
 ## i18n (applies to every user-visible string)

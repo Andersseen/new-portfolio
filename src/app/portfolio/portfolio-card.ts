@@ -1,130 +1,61 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MOVEMENT_STABLE_DIRECTIVES } from 'angular-movement';
-import { VoltBadge } from '@voltui/components';
+import { VoltCard } from '@voltui/components/quartz';
 import { LmnArrowUpRightIcon } from 'lumen-icons/arrow-up-right';
-import { LmnAtSymbolIcon } from 'lumen-icons/at-symbol';
-import { LmnFolderOpenIcon } from 'lumen-icons/folder-open';
-import { LmnNewspaperIcon } from 'lumen-icons/newspaper';
-import { LmnPuzzlePieceIcon } from 'lumen-icons/puzzle-piece';
-import { LmnSparklesIcon } from 'lumen-icons/sparkles';
-import { LmnSquare3Stack3dIcon } from 'lumen-icons/square-3-stack-3d';
-import { LmnUsersIcon } from 'lumen-icons/users';
 
-import type { PortfolioItem, PortfolioItemType } from '../data/portfolio.types';
+import type { PortfolioItem } from '../data/portfolio.types';
+import { Glyph } from '../ui/glyph';
+import { IconTile } from '../ui/icon-tile';
 import { CardContent } from './card-content';
+import { IDENTITY } from './identity';
 
-type Accent = 'primary' | 'secondary' | 'info' | 'success' | 'warning';
-
-// iCloud-style "app" identity for each tile: an icon and an accent tint.
-const IDENTITY: Record<PortfolioItemType, { icon: string; accent: Accent }> = {
-  projects: { icon: 'folder', accent: 'primary' },
-  community: { icon: 'users', accent: 'success' },
-  design: { icon: 'puzzle', accent: 'info' },
-  social: { icon: 'at', accent: 'secondary' },
-  services: { icon: 'sparkles', accent: 'warning' },
-  stack: { icon: 'stack', accent: 'primary' },
-  articles: { icon: 'news', accent: 'info' },
-  about: { icon: 'sparkles', accent: 'primary' },
-};
-
-// Tinted icon tile per accent: the same `bg-{color}/10 text-{color}` pairing everywhere,
-// so contrast holds under the runtime theme randomizer.
-const TILE: Record<Accent, string> = {
-  primary: 'bg-primary/12 text-primary',
-  secondary: 'bg-secondary/12 text-secondary',
-  info: 'bg-info/12 text-info',
-  success: 'bg-success/12 text-success',
-  warning: 'bg-warning/15 text-warning',
-};
-
+/** A tile: the widget of the "app" that its dialog opens. */
 @Component({
   selector: 'app-portfolio-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CardContent,
-    VoltBadge,
-    ...MOVEMENT_STABLE_DIRECTIVES,
-    LmnArrowUpRightIcon,
-    LmnAtSymbolIcon,
-    LmnFolderOpenIcon,
-    LmnNewspaperIcon,
-    LmnPuzzlePieceIcon,
-    LmnSparklesIcon,
-    LmnSquare3Stack3dIcon,
-    LmnUsersIcon,
-  ],
+  imports: [CardContent, Glyph, IconTile, VoltCard, ...MOVEMENT_STABLE_DIRECTIVES, LmnArrowUpRightIcon],
   // Swapy needs the item to be the slot's direct child, so the host carries the id.
   host: { class: 'block h-full', '[attr.data-swapy-item]': 'item().id' },
   template: `
+    <!-- A native button around the card: Volt has no interactive card. -->
     <button
       type="button"
-
       [attr.data-testid]="'portfolio-card-' + item().id"
-      class="group/open focus-visible:ring-ring focus-visible:ring-offset-background h-full w-full cursor-pointer rounded-3xl text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      class="focus-visible:ring-ring focus-visible:ring-offset-background group block h-full w-full cursor-pointer rounded-(--radius-tile) text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       (click)="select.emit($event.currentTarget)"
     >
-      <div
-        class="group bg-surface shadow-tile hover:shadow-tile-hover h-full w-full overflow-hidden rounded-3xl transition-shadow duration-300 ease-out"
+      <!-- A container: dragging can put any tile in a narrow or a wide slot. -->
+      <volt-card
+        class="shadow-tile group-hover:shadow-tile-hover @container relative flex h-full w-full flex-col overflow-hidden rounded-(--radius-tile) border-0 p-5 transition-shadow duration-300 ease-out sm:p-6"
         moveWhileHover="lift"
         moveWhileTap="press"
       >
-        <div class="flex h-full flex-col p-5 sm:p-6">
-          <div class="mb-2 flex items-center justify-between gap-3">
-            <div class="flex min-w-0 items-center gap-3">
-              <span
-                aria-hidden="true"
-                class="flex size-9 shrink-0 items-center justify-center rounded-xl"
-                [class]="tile()"
-              >
-                @switch (identity().icon) {
-                  @case ('folder') {
-                    <lmn-folder-open [size]="20" />
-                  }
-                  @case ('users') {
-                    <lmn-users [size]="20" />
-                  }
-                  @case ('puzzle') {
-                    <lmn-puzzle-piece [size]="20" />
-                  }
-                  @case ('at') {
-                    <lmn-at-symbol [size]="20" />
-                  }
-                  @case ('stack') {
-                    <lmn-square-3-stack-3d [size]="20" />
-                  }
-                  @case ('news') {
-                    <lmn-newspaper [size]="20" />
-                  }
-                  @default {
-                    <lmn-sparkles [size]="20" />
-                  }
-                }
-              </span>
-              <h2 class="truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                {{ item().title }}
-              </h2>
-            </div>
-            @if (badge(); as label) {
-              <volt-badge variant="secondary">{{ label }}</volt-badge>
-            }
-            <!-- Affordance: the tile opens. Decorative; the button itself carries the name. -->
-            <span
-              aria-hidden="true"
-              class="bg-muted flex size-8 shrink-0 -translate-x-1 translate-y-1 items-center justify-center rounded-full text-foreground opacity-0 transition duration-300 group-hover/open:translate-x-0 group-hover/open:translate-y-0 group-hover/open:opacity-100 group-focus-visible/open:translate-x-0 group-focus-visible/open:translate-y-0 group-focus-visible/open:opacity-100 motion-reduce:transition-none"
-            >
-              <lmn-arrow-up-right [size]="16" />
-            </span>
+        <div [class]="aside() ? '@xl:max-w-[42%]' : ''">
+          <div class="flex items-center gap-3 pr-10">
+            <app-icon-tile variant="solid" [accent]="identity().accent">
+              <app-glyph [name]="identity().icon" [size]="20" />
+            </app-icon-tile>
+            <h2 class="font-heading truncate text-xl font-bold text-foreground">
+              {{ item().title }}
+            </h2>
           </div>
-
-          <p class="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {{ item().description }}
-          </p>
-
-          <div class="mt-3 flex flex-1 flex-col justify-end">
-            <app-card-content [item]="item()" />
-          </div>
+          @if (item().description) {
+            <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {{ item().description }}
+            </p>
+          }
         </div>
-      </div>
+
+        <!-- Affordance: the tile opens. Decorative; the button itself carries the name. -->
+        <span
+          aria-hidden="true"
+          class="absolute top-5 right-5 z-10 flex size-9 items-center justify-center rounded-full bg-muted text-foreground transition-colors duration-200 group-hover:bg-foreground group-hover:text-background group-focus-visible:bg-foreground group-focus-visible:text-background sm:top-6 sm:right-6"
+        >
+          <lmn-arrow-up-right [size]="16" />
+        </span>
+
+        <app-card-content class="mt-4 flex min-h-0 flex-1 flex-col justify-end" [item]="item()" />
+      </volt-card>
     </button>
   `,
 })
@@ -134,7 +65,6 @@ export class PortfolioCard {
   readonly select = output<EventTarget | null>();
 
   protected readonly identity = computed(() => IDENTITY[this.item().type]);
-  protected readonly tile = computed(() => TILE[this.identity().accent]);
-  // TODO(migrate-to-analog 1.2): "Featured"/"Recent" were hard-coded English; add Glossa keys.
-  protected readonly badge = computed(() => undefined as string | undefined);
+  /** Projects keeps its text to the left of the screenshots when there is room. */
+  protected readonly aside = computed(() => this.item().type === 'projects');
 }

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
-@import '@voltui/components/themes.css';
+/* The preset that provideVoltTheme() names: Volt's plain themes.css only holds volt-sharp. */
+@import '@voltui/components/themes/presets/volt-soft.css';
 @import '@andersseen/layout';
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/700.css';
@@ -15,6 +16,15 @@
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-heading: 'Outfit', system-ui, sans-serif;
+
+  /*
+   * Radii that nest: a cell sits inside a tile, an icon inside a cell. Volt's `soft` scale tops
+   * out at 1.25rem, which turns 36px icons and list rows into circles and pills. Use them as
+   * `rounded-(--radius-cell)`: Volt's class merge understands that form and drops its own.
+   */
+  --radius-tile: 1.75rem;
+  --radius-cell: 1rem;
+  --radius-icon: 0.7rem;
 }
 
 /*
@@ -47,13 +57,13 @@
 }
 
 :root[data-theme='light'][data-color] {
-  --background: oklab(0.95 0 0);
+  --background: oklab(0.955 0 0);
   --foreground: oklab(0.21 0 0);
-  --surface: oklab(0.97 0 0);
+  --surface: oklab(0.995 0 0);
   --surface-foreground: oklab(0.21 0 0);
-  --muted: oklab(0.92 0 0);
+  --muted: oklab(0.95 0 0);
   --muted-foreground: oklab(0.4 0 0);
-  --border: oklab(0.85 0 0);
+  --border: oklab(0.88 0 0);
   --input: oklab(0.6 0 0);
   --ring: oklab(0.623 0.125 -0.22);
   --primary: oklab(0.55 0.125 -0.22);
@@ -73,11 +83,11 @@
 }
 
 :root[data-theme='dark'][data-color] {
-  --background: oklab(0.18 0 0);
+  --background: oklab(0.16 0 0);
   --foreground: oklab(0.97 0 0);
-  --surface: oklab(0.21 0 0);
+  --surface: oklab(0.215 0 0);
   --surface-foreground: oklab(0.97 0 0);
-  --muted: oklab(0.25 0 0);
+  --muted: oklab(0.265 0 0);
   --muted-foreground: oklab(0.85 0 0);
   --border: oklab(0.3 0 0);
   --input: oklab(0.55 0 0);
@@ -102,8 +112,38 @@
   box-shadow: var(--shadow-tile-hover);
 }
 
+/* Lights an app icon from above, whatever its accent. */
+@utility icon-gloss {
+  background-image: linear-gradient(oklab(1 0 0 / 0.22), oklab(1 0 0 / 0) 70%);
+  box-shadow:
+    inset 0 1px 0 oklab(1 0 0 / 0.25),
+    0 1px 2px oklab(0 0 0 / 0.12);
+}
+
+/* Floating chrome: page colour, blurred. Solid for visitors who ask for less transparency. */
+@utility material-bar {
+  background-color: color-mix(in oklab, var(--background) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--background);
+    backdrop-filter: none;
+  }
+
+  @media (prefers-contrast: more) {
+    background-color: var(--background);
+    backdrop-filter: none;
+  }
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -185,7 +225,7 @@ body {
 }
 
 .pl-card {
-  border-radius: 1.5rem;
+  border-radius: 1.75rem;
   background: var(--surface);
   box-shadow: var(--shadow-tile, none);
 }

@@ -2,6 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 
 const IDS = ["projects", "community", "design", "social", "services", "stack", "articles"] as const;
 
+/** The visible surface. Volt puts `role="dialog"` on a full-screen element around it. */
+const surface = (page: Page) => page.getByRole("dialog").locator("[data-volt-dialog-content]");
+
 async function home(page: Page, path = "/") {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
@@ -31,11 +34,11 @@ test.describe("modal loading state", () => {
     expect(opacity).toBeGreaterThan(0.99);
     const box = await skeleton.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThan(150);
-    await expect(page.getByRole("dialog")).toHaveAttribute("aria-busy", "true");
+    await expect(surface(page)).toHaveAttribute("aria-busy", "true");
 
     await expect(page.getByRole("link", { name: "Falcotech" })).toBeVisible();
     await expect(skeleton).toHaveCount(0);
-    await expect(page.getByRole("dialog")).not.toHaveAttribute("aria-busy", "true");
+    await expect(surface(page)).not.toHaveAttribute("aria-busy", "true");
   });
 });
 
@@ -45,7 +48,7 @@ test.describe("modal size", () => {
       await page.setViewportSize({ width: 1280, height: 1000 });
       await home(page);
       await page.getByTestId(`portfolio-card-${id}`).click();
-      const dialog = page.getByRole("dialog");
+      const dialog = surface(page);
       await expect(dialog).toBeVisible();
       await expect(dialog).not.toHaveAttribute("aria-busy", "true");
       await page.waitForTimeout(1200); // flight, reveal and the height follow-up

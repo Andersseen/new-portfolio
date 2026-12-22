@@ -17,7 +17,7 @@ entry point. Read it fully before touching code.
 
 - **What:** Personal portfolio (iCloud-style bento grid whose cards expand into modals), live at https://www.andriipap.dev/
 - **Stack:** AnalogJS 2.8 + Angular 21.2 (zoneless, SSR, prerendered) + Vite 8 + Nitro (Cloudflare module preset) + Tailwind CSS v4
-- **Dogfooding:** the UI is built with the author's own libraries — Volt UI (`@voltui/components`), Angular Movement (`angular-movement`), Lumen Icons (`lumen-icons`) and Etyma (`@etyma/*`) for i18n. Prefer them over new dependencies.
+- **Dogfooding:** the UI is built with the author's own libraries — Volt UI (`@voltui/components/quartz`), Angular Movement (`angular-movement`), Lumen Icons (`lumen-icons`) and Etyma (`@etyma/*`) for i18n. Prefer them over new dependencies.
 - **Package manager:** pnpm (Node >= 22.22). Never use npm or yarn.
 - **i18n:** `en` (default, `/`), `es` (`/es`), `uk` (`/uk`) — catalogs live in Glossa, typed by Etyma.
 - **Tests:** Vitest (unit, `src/**/*.spec.ts`) and Playwright (e2e, `tests/`).
@@ -38,7 +38,8 @@ entry point. Read it fully before touching code.
 ## Hard rules (violating these breaks the build or the site)
 
 1. **Components are standalone Angular, zoneless, `OnPush`, signals-first.** No NgModules,
-   no `zone.js`, no React/Preact/Lit. New UI uses Volt UI components, Angular Movement for
+   no `zone.js`, no React/Preact/Lit. New UI uses Volt UI components, imported **only** from
+   `@voltui/components/quartz` (never the default entry, a unit test enforces it), Angular Movement for
    motion and Lumen icons (per-icon subpath imports, e.g. `lumen-icons/sun`; sizes are
    limited to 12/14/16/20/24/32).
 2. **Translations live only in Glossa** (project `portfolio`; the site's `uk` is the
@@ -78,6 +79,11 @@ Project-local Skills and MCP servers are managed by
 `.codex/config.toml`. Do not hand-edit generated Skills — change `.agentyx.json` and run
 `pnpm dlx @agentyx/cli@0.24.0 install`, then commit the updated `.agentyx.lock.json`.
 The OpenSpec skills in `.codex/skills/` are separate and not managed by Agentyx.
+The `volt-ui*` skills and the `volt-ui` MCP entry come from Volt's own installer: update them with
+`pnpm dlx @voltui/agent claude codex --yes`. They describe the default engine, so read their imports as
+`@voltui/components/quartz`.
+`.claude/skills/apple-fluid-ui/` is hand-written for this repo (adapted from an MIT skill) and is
+also not managed by Agentyx: edit it directly.
 
 ## Git workflow
 

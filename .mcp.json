@@ -36,6 +36,10 @@
       "command": "npx",
       "env": {},
       "type": "stdio"
+    },
+    "volt-ui": {
+      "type": "http",
+      "url": "https://voltui.dev/api/mcp"
     }
   }
 }
