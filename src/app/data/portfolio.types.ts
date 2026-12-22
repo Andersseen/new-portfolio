@@ -1,3 +1,5 @@
+import type { GlyphName } from '../ui/glyph';
+
 export interface SocialLink {
   icon: string;
   url: string;
@@ -8,13 +10,11 @@ export interface SocialLink {
 export interface StackItem {
   name: string;
   icon: string;
-  color: string;
-  description?: string;
 }
 
 export interface ServiceItem {
   text: string;
-  icon: string;
+  icon: GlyphName;
   details?: string;
 }
 
@@ -30,6 +30,7 @@ export interface ProjectDetail {
 export interface CommunityItem {
   role: string;
   organization: string;
+  icon: GlyphName;
   description: string;
   repoUrl: string;
   demoUrl: string;
@@ -46,6 +47,7 @@ export interface CommunityDetails {
 
 export interface EcosystemPackage {
   title: string;
+  icon: GlyphName;
   description: string;
   url: string;
 }
@@ -86,5 +88,4 @@ export interface PortfolioItem {
   details?: unknown;
   colSpan?: 'col-span-1' | 'col-span-2';
   content?: SocialLink[] | StackItem[] | ServiceItem[];
-  actionLabel?: string;
 }

@@ -48,25 +48,26 @@
          Open /?loader to hold it on screen for screenshots; click or press a key to dismiss. -->
     <div id="page-loader" class="page-loader" aria-hidden="true">
       <div class="flex min-h-dvh flex-col">
-        <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+        <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <div class="flex items-center gap-2">
             <div class="pl-block size-10 rounded-full"></div>
             <div class="pl-block hidden h-5 w-32 rounded-lg sm:block"></div>
           </div>
-          <div class="flex items-center gap-1">
-            <div class="pl-block h-10 w-14 rounded-xl"></div>
-            <div class="pl-block size-10 rounded-xl"></div>
-            <div class="pl-block size-10 rounded-xl"></div>
+          <div class="flex items-center gap-2">
+            <div class="pl-block h-11 w-24 rounded-full"></div>
+            <div class="pl-block size-11 rounded-full"></div>
+            <div class="pl-block size-11 rounded-full"></div>
           </div>
         </div>
-        <div class="mx-auto mt-10 grid w-full max-w-7xl grid-cols-1 gap-4 px-4 pb-12 sm:mt-14 md:grid-cols-3 md:gap-6">
-          <div class="pl-card h-52 md:col-span-2"></div>
-          <div class="pl-card h-52"></div>
-          <div class="pl-card h-52"></div>
-          <div class="pl-card h-52 md:col-span-2"></div>
-          <div class="pl-card hidden h-40 md:block"></div>
-          <div class="pl-card hidden h-40 md:block"></div>
-          <div class="pl-card hidden h-40 md:block"></div>
+        <!-- Same geometry as PortfolioGrid, so the tiles do not jump when it fades out. -->
+        <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-4 pt-6 pb-12 sm:px-6 sm:pt-8 md:auto-rows-[320px] md:grid-cols-3 md:gap-6 lg:px-8">
+          <div class="pl-card h-80 md:col-span-2 md:h-auto"></div>
+          <div class="pl-card h-80 md:h-auto"></div>
+          <div class="pl-card hidden md:block"></div>
+          <div class="pl-card hidden md:block"></div>
+          <div class="pl-card hidden md:block"></div>
+          <div class="pl-card hidden md:block"></div>
+          <div class="pl-card hidden md:col-span-2 md:block"></div>
         </div>
       </div>
     </div>

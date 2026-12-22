@@ -10,6 +10,8 @@ import {
   signal,
 } from '@angular/core';
 
+import { VoltCard, VoltNativeButton } from '@voltui/components/quartz';
+
 import { injectAppI18n } from '../i18n/inject';
 
 interface Day {
@@ -37,16 +39,19 @@ const OPACITY = [1, 0.25, 0.45, 0.7, 1] as const;
 @Component({
   selector: 'app-github-activity',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [VoltCard, VoltNativeButton],
   template: `
     @if (weeks().length > 0) {
-      <div class="bg-muted border-border w-full overflow-hidden rounded-2xl border p-5">
+      <volt-card class="w-full overflow-hidden rounded-(--radius-cell) border-0 bg-muted p-5 shadow-none">
         <div class="mb-4 flex items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold text-foreground">{{ total() }}</h3>
+          <h3 class="font-heading text-lg font-bold text-foreground tabular-nums">{{ total() }}</h3>
           <a
+            voltButton
+            variant="link"
             [href]="'https://github.com/' + username()"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-primary inline-flex min-h-11 items-center text-xs hover:underline"
+            class="min-h-11 px-0 text-xs"
             >&#64;{{ username() }}</a
           >
         </div>
@@ -78,7 +83,7 @@ const OPACITY = [1, 0.25, 0.45, 0.7, 1] as const;
             }
           </svg>
         </div>
-      </div>
+      </volt-card>
     }
   `,
 })

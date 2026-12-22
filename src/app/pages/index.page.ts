@@ -10,7 +10,7 @@ import { PortfolioGrid } from '../portfolio/portfolio-grid';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PortfolioGrid],
   template: `
-    <section class="mx-auto max-w-7xl px-4 pt-20 pb-16 sm:pt-24">
+    <section class="mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 sm:pt-16 lg:px-8">
       <!-- The hero copy lives in the about dialog; the page keeps a hidden h1 for the outline. -->
       <h1 class="sr-only">
         {{ i18n.t('portfolio.hero.role') }} — {{ i18n.t('portfolio.hero.headline') }}

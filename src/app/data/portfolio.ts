@@ -15,7 +15,6 @@ export const getPortfolioItems = (
     type: "projects",
     title: tr("portfolio.projects.title"),
     description: tr("portfolio.projects.description"),
-    actionLabel: tr("portfolio.actions.featuredWork"),
     content: [],
     details: [
       {
@@ -91,13 +90,13 @@ export const getPortfolioItems = (
     type: "community",
     title: tr("portfolio.community.title"),
     description: tr("portfolio.community.description"),
-    actionLabel: tr("portfolio.actions.viewContributions"),
     details: {
       items: [
         // Projects
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.forgecms.title"),
+          icon: "cube",
           description: tr("portfolio.community.forgecms.description"),
           repoUrl: "https://github.com/Andersseen/ForgeCMS",
           demoUrl: "https://forgecms.dev/",
@@ -106,6 +105,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.voltui.title"),
+          icon: "bolt",
           description: tr("portfolio.community.voltui.description"),
           repoUrl: "https://github.com/Andersseen/volt-ui",
           demoUrl: "https://voltui.dev/",
@@ -114,6 +114,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.doqs.title"),
+          icon: "book",
           description: tr("portfolio.community.doqs.description"),
           repoUrl: "https://github.com/Andersseen/doqs",
           demoUrl: "https://doqs.andersseen.dev/",
@@ -122,6 +123,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.etyma.title"),
+          icon: "language",
           description: tr("portfolio.community.etyma.description"),
           repoUrl: "https://github.com/Andersseen/etyma",
           demoUrl: "https://etyma.andersseen.dev/",
@@ -130,6 +132,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.movement.title"),
+          icon: "cursor",
           description: tr("portfolio.community.movement.description"),
           repoUrl: "https://github.com/Andersseen/angular-movement",
           demoUrl: "https://angular-movement.pages.dev/",
@@ -138,6 +141,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.quartz.title"),
+          icon: "gem",
           description: tr("portfolio.community.quartz.description"),
           repoUrl: "https://github.com/Andersseen/quartz",
           demoUrl: "https://quartz-headless.andersseen.dev/",
@@ -146,6 +150,7 @@ export const getPortfolioItems = (
         {
           role: "Creator & Maintainer",
           organization: tr("portfolio.community.palette.title"),
+          icon: "swatch",
           description: tr("portfolio.community.palette.description"),
           repoUrl: "https://github.com/Andersseen/palette-crafter",
           demoUrl: "https://palette-crafter.andersseen.dev/",
@@ -154,6 +159,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.cvbuilder.title"),
+          icon: "document",
           description: tr("portfolio.community.cvbuilder.description"),
           repoUrl: "https://github.com/Andersseen/cv-builder",
           demoUrl: "https://andersseen-cv-builder.vercel.app/",
@@ -163,6 +169,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.pokegame.title"),
+          icon: "puzzle",
           description: tr("portfolio.community.pokegame.description"),
           repoUrl: "https://github.com/Andersseen/poke_game",
           demoUrl: "https://andersseen-poke-game.vercel.app/",
@@ -172,6 +179,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.nextLanding.title"),
+          icon: "window",
           description: tr("portfolio.community.nextLanding.description"),
           repoUrl: "",
           demoUrl: "https://web-landing-boilerplate.vercel.app/",
@@ -180,6 +188,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.angularPortfolio.title"),
+          icon: "window",
           description: tr("portfolio.community.angularPortfolio.description"),
           repoUrl: "",
           demoUrl: "https://angular-portfolio-tawny.vercel.app",
@@ -188,6 +197,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.modernPortfolio.title"),
+          icon: "window",
           description: tr("portfolio.community.modernPortfolio.description"),
           repoUrl: "",
           demoUrl: "https://andersseen-modern-portfolio.vercel.app/",
@@ -196,6 +206,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.photoFolio.title"),
+          icon: "photo",
           description: tr("portfolio.community.photoFolio.description"),
           repoUrl: "",
           demoUrl: "https://photo-folio.pages.dev",
@@ -204,6 +215,7 @@ export const getPortfolioItems = (
         {
           role: "Creator",
           organization: tr("portfolio.community.coolPortfolio.title"),
+          icon: "window",
           description: tr("portfolio.community.coolPortfolio.description"),
           repoUrl: "",
           demoUrl: "https://andersseen-hr-portfolio.vercel.app/",
@@ -226,26 +238,29 @@ export const getPortfolioItems = (
     type: "design",
     title: tr("portfolio.design.title"),
     description: tr("portfolio.design.description"),
-    actionLabel: tr("portfolio.actions.gallery"),
     // The author's own Angular ecosystem, which this site is built with.
     details: [
       {
         title: "@voltui/components",
+        icon: "bolt",
         description: tr("portfolio.community.voltui.description"),
         url: "https://voltui.dev/",
       },
       {
         title: "angular-movement",
+        icon: "cursor",
         description: tr("portfolio.community.movement.description"),
         url: "https://angular-movement.andersseen.dev/",
       },
       {
         title: "lumen-icons",
+        icon: "sparkles",
         description: tr("portfolio.design.icon"),
         url: "https://lumen-icons.andersseen.dev/",
       },
       {
         title: "@etyma/core",
+        icon: "language",
         description: tr("portfolio.community.etyma.description"),
         url: "https://etyma.andersseen.dev/",
       },
@@ -303,7 +318,7 @@ export const getPortfolioItems = (
       },
       {
         text: tr("portfolio.services.uiux"),
-        icon: "palette",
+        icon: "swatch",
         details: tr("portfolio.services.uiuxDescription"),
       },
       {
@@ -325,7 +340,7 @@ export const getPortfolioItems = (
       },
       {
         text: tr("portfolio.services.uiux"),
-        icon: "palette",
+        icon: "swatch",
         details: tr("portfolio.services.uiuxDetails"),
       },
       {
@@ -342,10 +357,18 @@ export const getPortfolioItems = (
     title: tr("portfolio.stack.title"),
     description: tr("portfolio.stack.description"),
     content: [
-      { name: "Angular", icon: "angular", color: "error" },
-      { name: "React", icon: "react", color: "primary" },
-      { name: "Tailwind", icon: "tailwindcss", color: "secondary" },
-      { name: "NestJS", icon: "nestjs", color: "error" },
+      { name: "Angular", icon: "angular" },
+      { name: "React", icon: "react" },
+      { name: "TypeScript", icon: "typescript" },
+      { name: "Tailwind", icon: "tailwindcss" },
+      { name: "NestJS", icon: "nestjs" },
+      { name: "Node.js", icon: "nodedotjs" },
+      { name: "Next.js", icon: "nextdotjs" },
+      { name: "PostgreSQL", icon: "postgresql" },
+      { name: "Docker", icon: "docker" },
+      { name: "Cloudflare", icon: "cloudflare" },
+      { name: "Vite", icon: "vite" },
+      { name: "Redis", icon: "redis" },
     ],
     details: {
       categories: [
@@ -356,7 +379,7 @@ export const getPortfolioItems = (
             { name: "Next.js", slug: "nextdotjs" },
             { name: "Angular", slug: "angular" },
             { name: "Nx", slug: "nx" },
-                        { name: "TypeScript", slug: "typescript" },
+            { name: "TypeScript", slug: "typescript" },
             { name: "Tailwind", slug: "tailwindcss" },
           ],
         },
@@ -389,7 +412,6 @@ export const getPortfolioItems = (
     type: "articles",
     title: tr("portfolio.articles.title"),
     description: tr("portfolio.articles.description"),
-    actionLabel: tr("portfolio.actions.latestPosts"),
     details: {
       articles:
         articles && articles.length > 0
