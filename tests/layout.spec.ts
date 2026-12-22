@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("@andersseen/layout integration", () => {
   test("preserves desktop grid columns, gaps, and wide spans", async ({

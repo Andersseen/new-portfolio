@@ -31,6 +31,8 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
   (https://andriipap-dev-preview.andriipap01.workers.dev, one shared URL, `noindex`). It uses the GitHub
   environment `Preview`, which needs its own `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The
   Worker has no `ANDERSEND_API_KEY` on purpose: the contact form cannot send from it.
+  Browser tests import `test` from `tests/fixtures.ts`, which answers `/api/articles` locally: waiting for
+  Medium made CI fail. `optimizeDeps.entries` stops a cold Vite server from reloading mid-test.
 
 - **Contact form → Andersend** (OpenSpec `andersend-contact`) —
   `/api/send-email` now has a bounded body, a `website` honeypot, a per-visitor rate limit

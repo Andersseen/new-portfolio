@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("language navigation", () => {
   test("each locale has its own URL and <html lang>", async ({ page }) => {
