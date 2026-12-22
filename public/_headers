@@ -11,3 +11,7 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The pull request preview (Pre) must not appear in search results.
+https://andriipap-dev-preview.andriipap01.workers.dev/*
+  X-Robots-Tag: noindex

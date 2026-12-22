@@ -136,6 +136,10 @@ The workflow needs the `production` environment secrets `CLOUDFLARE_ACCOUNT_ID` 
 `CLOUDFLARE_API_TOKEN` (a token scoped to Workers for this account). Redirects live in
 [`public/_redirects`](public/_redirects) and headers in [`public/_headers`](public/_headers).
 
+Passing pull requests are also deployed to a separate preview Worker, **[andriipap-dev-preview](https://andriipap-dev-preview.andriipap01.workers.dev)**,
+through the `Preview` environment, which needs the same two secrets. It is one shared URL (the last
+pull request deployed), hidden from search engines, and its contact form cannot send email.
+
 ## 🤝 Contributing
 
 This is a personal site, but issues and suggestions are welcome. Changes follow the workflow in
