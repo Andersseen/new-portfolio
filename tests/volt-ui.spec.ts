@@ -33,6 +33,7 @@ test.describe("community tabs", () => {
       expect(Math.abs((await surface.boundingBox())!.height - height)).toBeLessThan(2);
     }
     await expect(dialog.getByRole("tabpanel").getByText("Duel of Factions")).toBeVisible();
+    await expect(dialog.getByRole("tabpanel").getByText("Single-player strategy card game")).toBeVisible();
   });
 
   test("arrow keys select the next tab and show only its panel", async ({ page }) => {

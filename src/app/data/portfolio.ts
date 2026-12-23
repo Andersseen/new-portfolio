@@ -6,12 +6,6 @@ import palomamoleroImage from "../../assets/projects/palomamolero.webp";
 import soulalegriaImage from "../../assets/projects/soulalegria.webp";
 import mrgdevelopsImage from "../../assets/projects/mrgdevelops.webp";
 
-/** Copy that may not be in Glossa yet: Etyma answers a missing key with the key itself. */
-const optional = (tr: (key: string) => string, key: string): string => {
-  const text = tr(key);
-  return text === key ? "" : text;
-};
-
 export const getPortfolioItems = (
   tr: (key: string) => string,
   articles?: { title: string; description: string; url: string }[],
@@ -185,7 +179,7 @@ export const getPortfolioItems = (
           role: "Creator",
           organization: "Duel of Factions",
           icon: "cards",
-          description: optional(tr, "portfolio.community.duelOfFactions.description"),
+          description: tr("portfolio.community.duelOfFactions.description"),
           repoUrl: "https://github.com/Andersseen/duel-of-factions",
           demoUrl: "https://duel-of-factions.andersseen.dev/",
           category: "games",

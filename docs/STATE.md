@@ -34,9 +34,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
   `SheetDrag`. `moveDrag` is experimental: re-check the grid when upgrading Angular Movement.
   The tabs' thumb is placed with `left`, because Angular Movement leaves its final transform on the element.
   A dialog keeps the height of its tallest tab so far, so changing tabs does not make it jump. Community lists
-  a second game, Duel of Factions; its description needs the Glossa key
-  `portfolio.community.duelOfFactions.description` (three locales; blocked by the Glossa 401) and is hidden
-  until then.
+  a second game, Duel of Factions.
 
 - **Preview deployments (Pre)** (OpenSpec `preview-deployments`) — each pull request that passes
   validation is deployed to the separate Worker `andriipap-dev-preview`

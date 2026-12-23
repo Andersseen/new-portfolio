@@ -71,6 +71,7 @@ export default defineMessageContract({
     "portfolio.community.description",
     "portfolio.community.doqs.description",
     "portfolio.community.doqs.title",
+    "portfolio.community.duelOfFactions.description",
     "portfolio.community.etyma.description",
     "portfolio.community.etyma.title",
     "portfolio.community.forgecms.description",

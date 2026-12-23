@@ -204,11 +204,9 @@ type Category = 'projects' | 'templates' | 'games';
                       <div class="min-w-0 flex-1">
                         <h3 class="leading-snug font-bold text-foreground">{{ entry.organization }}</h3>
                         <p class="text-xs text-muted-foreground">{{ entry.role }}</p>
-                        @if (entry.description) {
-                          <p class="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
-                            {{ entry.description }}
-                          </p>
-                        }
+                        <p class="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
+                          {{ entry.description }}
+                        </p>
                       </div>
                       <div class="flex shrink-0 items-center gap-1">
                         @if (entry.repoUrl) {

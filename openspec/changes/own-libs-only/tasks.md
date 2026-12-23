@@ -8,7 +8,7 @@
 - [x] 2.4 Press feedback on the tile's button; Volt cards for Stack and Social cells
 
 - [x] 2.5 Community: thumb follows the active tab, stable dialog height, second game
-- [ ] 2.6 Description of Duel of Factions in Glossa (en, es, uk); blocked by its 401
+- [x] 2.6 Description of Duel of Factions in Glossa (en, es, uk)
 
 ## 3. Verification
 - [x] 3.1 Unit and Playwright tests, with new ones for reordering and icons
