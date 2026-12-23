@@ -1,7 +1,7 @@
 import type { GlyphName } from '../ui/glyph';
 
 export interface SocialLink {
-  icon: string;
+  icon: GlyphName;
   url: string;
   color: string;
   label?: string;
@@ -9,7 +9,7 @@ export interface SocialLink {
 
 export interface StackItem {
   name: string;
-  icon: string;
+  icon: GlyphName;
 }
 
 export interface ServiceItem {
@@ -54,7 +54,7 @@ export interface EcosystemPackage {
 
 export interface StackCategory {
   name: string;
-  items: { name: string; slug: string }[];
+  items: StackItem[];
 }
 
 export interface Article {

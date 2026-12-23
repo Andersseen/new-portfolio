@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { LmnGithubIcon } from 'lumen-icons/github';
-import { LmnRssIcon } from 'lumen-icons/rss';
+import { VoltBadge, VoltCard } from '@voltui/components/quartz';
+import { MoveVariantsDirective } from 'angular-movement';
 
 import type {
   ArticlesDetails,
@@ -12,16 +12,16 @@ import type {
   SocialLink,
   StackItem,
 } from '../data/portfolio.types';
-import { BrandIcon } from '../ui/brand-icon';
 import { Glyph } from '../ui/glyph';
 import { IconTile, accentAt } from '../ui/icon-tile';
 
+const REST = { x: 0, y: 0, rotate: 0 };
 // Three windows, fanned out. Hover opens the fan a little: the tile holds more than it shows.
 const FAN = [
-  'left-0 top-[14%] -rotate-6 group-hover:-translate-x-[5%] group-hover:-rotate-9',
-  'right-0 top-[8%] rotate-6 group-hover:translate-x-[5%] group-hover:rotate-9',
-  'left-1/2 top-[26%] -translate-x-1/2 group-hover:-translate-y-[5%]',
-] as const;
+  { place: 'left-0 top-[14%] -rotate-6', variants: { rest: REST, open: { x: -12, y: 0, rotate: -3 } } },
+  { place: 'right-0 top-[8%] rotate-6', variants: { rest: REST, open: { x: 12, y: 0, rotate: 3 } } },
+  { place: 'left-1/2 top-[26%] -translate-x-1/2', variants: { rest: REST, open: { x: 0, y: -8, rotate: 0 } } },
+];
 
 /**
  * What each tile shows under its title: a glance at the content of its dialog. It is laid out for
@@ -30,7 +30,7 @@ const FAN = [
 @Component({
   selector: 'app-card-content',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandIcon, Glyph, IconTile, LmnGithubIcon, LmnRssIcon],
+  imports: [Glyph, IconTile, MoveVariantsDirective, VoltBadge, VoltCard],
   template: `
     @switch (item().type) {
       @case ('projects') {
@@ -46,18 +46,20 @@ const FAN = [
           aria-hidden="true"
           class="relative -mx-1 -mb-6 h-44 @xl:absolute @xl:inset-y-6 @xl:right-18 @xl:mx-0 @xl:mb-0 @xl:h-auto @xl:w-[46%]"
         >
-          @for (project of shots(); track project.title; let i = $index) {
-            <img
-              [src]="project.image.src"
-              [width]="project.image.width"
-              [height]="project.image.height"
-              alt=""
-              draggable="false"
-              [class]="
-                'ring-border/60 absolute aspect-16/10 h-auto w-[72%] rounded-(--radius-cell) object-cover object-top shadow-xl ring-1 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ' +
-                fan[i]
-              "
-            />
+          @for (shot of shots(); track shot.project.title) {
+            <div [class]="'absolute w-[72%] ' + shot.place">
+              <img
+                [src]="shot.project.image.src"
+                [width]="shot.project.image.width"
+                [height]="shot.project.image.height"
+                alt=""
+                draggable="false"
+                class="ring-border/60 block aspect-16/10 h-auto w-full rounded-(--radius-cell) object-cover object-top shadow-xl ring-1"
+                [moveVariants]="shot.variants"
+                [moveVariant]="fan()"
+                [moveDuration]="500"
+              />
+            </div>
           }
         </div>
       }
@@ -103,29 +105,33 @@ const FAN = [
       @case ('social') {
         <div class="grid min-h-44 flex-1 grid-cols-2 gap-2.5 @xl:grid-cols-4">
           @for (link of links(); track link.url) {
-            <div class="flex flex-col justify-between rounded-(--radius-cell) bg-muted p-3.5 text-foreground">
-              @switch (link.icon) {
-                @case ('github') {
-                  <lmn-github [size]="24" class="self-start" />
-                }
-                @case ('blog') {
-                  <lmn-rss [size]="24" class="self-start" />
-                }
-                @default {
-                  <app-brand-icon [slug]="link.icon" [size]="24" [mono]="true" />
-                }
-              }
+            <volt-card class="flex flex-col justify-between rounded-(--radius-cell) border-0 bg-muted p-3.5 text-foreground shadow-none">
+              <app-glyph [name]="link.icon" [size]="24" />
               <span class="text-sm font-medium">{{ link.label }}</span>
-            </div>
+            </volt-card>
           }
         </div>
       }
       @case ('stack') {
-        <ul class="grid grid-cols-4 gap-2.5 @xl:grid-cols-6">
+        <!-- Chips in a narrow slot, cells in a wide one: the name is always there to read. -->
+        <ul class="flex flex-wrap gap-1.5 @xl:hidden">
+          @for (tech of stack(); track tech.name; let i = $index) {
+            <li [class]="i < 8 ? 'flex' : 'hidden @xs:flex'">
+              <volt-badge variant="secondary" class="gap-1.5">
+                <app-glyph [name]="tech.icon" [size]="12" />{{ tech.name }}
+              </volt-badge>
+            </li>
+          }
+        </ul>
+        <ul class="hidden grid-cols-6 gap-2.5 @xl:grid">
           @for (tech of stack(); track tech.name) {
-            <li class="flex h-12 flex-col items-center justify-center gap-1.5 rounded-(--radius-cell) bg-muted text-foreground @xl:h-20">
-              <app-brand-icon [slug]="tech.icon" [size]="24" />
-              <span class="sr-only text-xs @xl:not-sr-only">{{ tech.name }}</span>
+            <li>
+              <volt-card
+                class="flex h-20 flex-col items-center justify-center gap-1.5 rounded-(--radius-cell) border-0 bg-muted text-foreground shadow-none"
+              >
+                <app-glyph [name]="tech.icon" [size]="24" />
+                <span class="text-xs">{{ tech.name }}</span>
+              </volt-card>
             </li>
           }
         </ul>
@@ -158,7 +164,9 @@ const FAN = [
 export class CardContent {
   readonly item = input.required<PortfolioItem>();
 
-  protected readonly fan = FAN;
+  /** Whether the screenshots are fanned out; unset until the tile is first hovered. */
+  readonly fan = input<'open' | 'rest'>();
+
   protected readonly accent = accentAt;
   /** An inset grouped list; in a wide slot it becomes two columns. */
   protected readonly group =
@@ -168,7 +176,12 @@ export class CardContent {
 
   protected readonly projects = computed(() => (this.item().details ?? []) as ProjectDetail[]);
   /** Back to front, so the first project ends up on top. */
-  protected readonly shots = computed(() => this.projects().slice(0, 3).reverse());
+  protected readonly shots = computed(() =>
+    this.projects()
+      .slice(0, FAN.length)
+      .reverse()
+      .map((project, index) => ({ project, ...FAN[index]! })),
+  );
   protected readonly packages = computed(() => (this.item().details ?? []) as EcosystemPackage[]);
   protected readonly services = computed(() => (this.item().content ?? []) as ServiceItem[]);
   protected readonly stack = computed(() => (this.item().content ?? []) as StackItem[]);

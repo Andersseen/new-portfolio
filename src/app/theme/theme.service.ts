@@ -1,6 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 
+import { MoveAnimator } from 'angular-movement';
+
 import {
   getTheme,
   type ThemeApiSuccessResponse,
@@ -72,6 +74,7 @@ interface StoredTheme {
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
+  private readonly animator = inject(MoveAnimator);
 
   /** Current mode. Light until the browser reads what `index.html` painted. */
   readonly mode = signal<ThemeMode>('light');
@@ -196,7 +199,7 @@ export class ThemeService {
     this.mode.set(next);
     this.vars = vars ?? undefined;
     const painted = this.vars;
-    const transition = runThemeTransition(() => this.paint(next, painted), origin, kind);
+    const transition = runThemeTransition(this.animator, () => this.paint(next, painted), origin, kind);
     this.persist();
     this.prefetchOppositeMode();
     await transition;

@@ -136,6 +136,9 @@ the consumer repeats `ghost` + `bg-muted hover:bg-foreground/12` in nine places.
 3.11 **Radius scale of `soft`.** `rounded-xl` is 1.25rem, more than half of a 36 px box, so small
 squares become circles. Offer named, nesting radii (surface, cell, control) or cap by size.
 
+3.12 **Affordance and grabber.** Two more decorative atoms the consumer draws by hand: the round arrow that
+says a card or row opens (reacts to its group's hover and focus), and the grabber bar of a sheet.
+
 ### 4. Agent and docs
 
 4.1 For "inline text link" and "icon in a tinted rounded square", `find_components` returned unrelated

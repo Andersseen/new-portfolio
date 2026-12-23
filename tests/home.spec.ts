@@ -33,7 +33,7 @@ test.describe("home page", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const firstCard = page.locator('[data-swapy-item] >> visible=true').first();
+    const firstCard = page.locator('[data-tile] >> visible=true').first();
     await expect(firstCard).toBeVisible();
 
     // Cards should have buttons that can receive focus.

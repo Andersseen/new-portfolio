@@ -127,10 +127,9 @@ const px = (box: Box) => ({
       </div>
 
       <div
+        #body
         data-testid="modal-body"
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 sm:px-8 sm:pb-8"
-        [style.opacity]="fading() ? 0 : 1"
-        [style.transition]="'opacity ' + contentFade + 'ms ease'"
         [style.pointer-events]="modal.phase() === 'open' ? 'auto' : 'none'"
         (scroll)="onScroll($event)"
       >
@@ -156,12 +155,9 @@ export class PortfolioModalPanel implements OnDestroy {
   protected readonly dialog = inject(VoltDialogRef);
   protected readonly i18n = injectAppI18n();
   protected readonly loaded = signal(false);
-  protected readonly contentFade = CONTENT_FADE;
   protected readonly identity = computed(() => IDENTITY[this.item().type]);
   /** The header is told apart from the body only once something has scrolled under it. */
   protected readonly scrolled = signal(false);
-  /** Flying home, the body fades so the surface can become the card. Dropped, it stays whole. */
-  protected readonly fading = signal(false);
   protected readonly drag = new SheetDrag({
     enabled: () => this.modal.phase() === 'open' && isPhone(),
     dismiss: () => this.dialog.close(),
@@ -170,6 +166,7 @@ export class PortfolioModalPanel implements OnDestroy {
   private readonly animator = inject(MoveAnimator);
   private readonly shell = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly inner = viewChild.required<ElementRef<HTMLElement>>('inner');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private resizeObserver: ResizeObserver | undefined;
   private fit: AnimationControls | null = null;
   private landed = false;
@@ -281,7 +278,8 @@ export class PortfolioModalPanel implements OnDestroy {
     const opener = this.modal.opener();
     const to = opener?.isConnected ? opener.getBoundingClientRect() : this.modal.rect();
     this.modal.startExiting();
-    this.fading.set(true);
+    // Flying home, the body fades so the surface can become the card. Dropped, it stays whole.
+    this.animator.animate(this.body(), { opacity: 0 }, { duration: CONTENT_FADE, easing: 'ease' });
     this.drag.release(); // `here` includes the offset of a sheet that was still springing back
     this.fit?.cancel();
     if (!to) return;

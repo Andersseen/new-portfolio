@@ -14,6 +14,6 @@ export default defineEventHandler((event) => {
     'Permissions-Policy':
       'camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=(), bluetooth=(), fullscreen=()',
     'Content-Security-Policy':
-      "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami.andersseen.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.simpleicons.org https://github-contributions-api.jogruber.de; font-src 'self'; connect-src 'self' https://glossa.andersseen.dev https://api.github.com https://medium.com https://github-contributions-api.jogruber.de https://umami.andersseen.dev; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami.andersseen.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github-contributions-api.jogruber.de; font-src 'self'; connect-src 'self' https://glossa.andersseen.dev https://api.github.com https://medium.com https://github-contributions-api.jogruber.de https://umami.andersseen.dev; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;",
   });
 });

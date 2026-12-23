@@ -18,13 +18,12 @@ import {
 } from '@voltui/components/quartz';
 import { MoveAnimator } from 'angular-movement';
 import { LmnArrowDownTrayIcon } from 'lumen-icons/arrow-down-tray';
-import { LmnGithubIcon } from 'lumen-icons/github';
 import { LmnXMarkIcon } from 'lumen-icons/x-mark';
-import { LmnRssIcon } from 'lumen-icons/rss';
 
 import { aboutMeData } from '../data/portfolio';
 import { injectAppI18n } from '../i18n/inject';
-import { BrandIcon } from '../ui/brand-icon';
+import type { SocialLink } from '../data/portfolio.types';
+import { Glyph } from '../ui/glyph';
 import { BACKDROP, onOverlayExit } from '../ui/overlay-motion';
 import { SheetDrag } from '../ui/sheet-drag';
 import { GithubActivity } from './github-activity';
@@ -37,7 +36,7 @@ interface AboutDetails {
   bio: string[];
   philosophy: string;
   goal: string;
-  social: { label: string; url: string; icon: string }[];
+  social: SocialLink[];
 }
 
 /** What the sheet shows, and how it slides. It is Volt's `voltDrawerContent` element. */
@@ -49,11 +48,9 @@ interface AboutDetails {
     VoltDrawerTitle,
     VoltNativeButton,
     VoltCard,
-    BrandIcon,
+    Glyph,
     LmnArrowDownTrayIcon,
-    LmnGithubIcon,
     LmnXMarkIcon,
-    LmnRssIcon,
   ],
   // Transparent, not hidden, until it slides: Volt moves focus inside before the first frame.
   host: { style: 'opacity: 0' },
@@ -137,17 +134,7 @@ interface AboutDetails {
                   variant="ghost"
                   class="min-h-11 gap-2.5 rounded-full bg-muted hover:bg-foreground/12 px-5 text-foreground"
                 >
-                  @switch (link.icon) {
-                    @case ('github') {
-                      <lmn-github [size]="16" />
-                    }
-                    @case ('blog') {
-                      <lmn-rss [size]="16" />
-                    }
-                    @default {
-                      <app-brand-icon [slug]="link.icon" [size]="16" [mono]="true" />
-                    }
-                  }
+                  <app-glyph [name]="link.icon" [size]="16" />
                   {{ link.label }}
                 </a>
               </li>

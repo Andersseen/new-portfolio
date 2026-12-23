@@ -1,7 +1,7 @@
 /** Critically damped: they settle without bouncing. See the `apple-fluid-ui` skill. */
 export const SPRING = {
-  snappy: { stiffness: 439, damping: 42 }, // response 0.3 s: controls, small panels
-  standard: { stiffness: 247, damping: 31 }, // response 0.4 s: sheets, repositioning
+  snappy: { dampingRatio: 1, response: 0.3 }, // controls, small panels
+  standard: { dampingRatio: 1, response: 0.4 }, // sheets, tiles, repositioning
 } as const;
 
 /** Only movement this recent (ms) says how fast the finger is going when it lifts. */

@@ -6,7 +6,7 @@ description: Apple-style fluid motion, depth and typography for this portfolio, 
 # Apple-style fluid UI for this portfolio
 
 Adapted from Emil Kowalski's `apple-design` skill (MIT, see `LICENSE`), which distils Apple's
-WWDC design talks. Library facts below were checked against `angular-movement` 1.7.0;
+WWDC design talks. Library facts below were checked against `angular-movement` 1.8.0;
 re-check them after an upgrade.
 
 **The idea:** an interface feels alive when it responds at once, moves from where it *is*,
@@ -54,8 +54,8 @@ Apple describes springs by damping ratio and response. For mass 1:
 ```ts
 /** Critically damped: they settle without bouncing. */
 export const SPRING = {
-  snappy: { stiffness: 439, damping: 42 }, // response 0.3 s: controls, small panels
-  standard: { stiffness: 247, damping: 31 }, // response 0.4 s: sheets, repositioning
+  snappy: { dampingRatio: 1, response: 0.3 }, // controls, small panels
+  standard: { dampingRatio: 1, response: 0.4 }, // sheets, tiles, repositioning
 } as const;
 ```
 
@@ -117,7 +117,7 @@ const rubberBand = (over: number, size: number, c = 0.55) =>
   (over * size * c) / (size + c * Math.abs(over));
 ```
 
-- Every gesture needs a visible button or key that does the same. Swapy owns dragging on the
+- Every gesture needs a visible button or key that does the same. `moveDrag` already owns dragging on the
   desktop grid: do not add another drag gesture to the cards.
 
 ## 5. Keep space consistent

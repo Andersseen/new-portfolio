@@ -45,8 +45,11 @@ generation counter so out-of-order responses never paint one mode with the other
 ## Grid and modal
 
 `PortfolioGrid` renders the bento (`@andersseen/layout` attributes), loads the saved order
-from IndexedDB (`portfolio-db`, store `kv`, key `card-order`) and, on viewports >= 768px,
-enables Swapy drag reorder (slot = grid cell, `data-swapy-item` on the card host).
+from IndexedDB (`portfolio-db`, store `kv`, key `card-order`) and, with a fine pointer on viewports
+>= 768px, lets tiles be dragged to reorder with Angular Movement's `moveDrag`. A slot's place and width
+depend only on its index, so tiles swap slots through CSS `order` while dragging and the DOM is
+reordered on release (moving the dragged node would drop its pointer capture). `moveDrag` owns the
+card's transform; the `[data-tile-shift]` wrapper absorbs the jump between slots.
 Activating a card calls `ModalService.open(item, rect, opener)`; `PortfolioModal` animates
 its shell from the card rect to the resting rect with Angular Movement's `MoveAnimator`
 (and back on close). The

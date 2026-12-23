@@ -9,6 +9,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MoveAnimator } from 'angular-movement';
 import {
@@ -28,7 +29,6 @@ import { LmnGithubIcon } from 'lumen-icons/github';
 
 import { EcosystemShowcase } from './ecosystem-showcase';
 import { SocialPanel } from './social-panel';
-import { BrandIcon } from '../ui/brand-icon';
 import { Glyph } from '../ui/glyph';
 import { IconTile, accentAt } from '../ui/icon-tile';
 import type {
@@ -48,7 +48,6 @@ type Category = 'projects' | 'templates' | 'games';
   selector: 'app-modal-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BrandIcon,
     EcosystemShowcase,
     Glyph,
     IconTile,
@@ -88,7 +87,7 @@ type Category = 'projects' | 'templates' | 'games';
                     [height]="project.image.height"
                     alt=""
                     loading="lazy"
-                    class="size-full object-cover object-top opacity-0 transition duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+                    class="size-full object-cover object-top opacity-0 transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                     (load)="imageLoaded($event)"
                   />
                 </div>
@@ -135,12 +134,12 @@ type Category = 'projects' | 'templates' | 'games';
                 {{ category.name }}
               </h3>
               <ul class="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
-                @for (tech of category.items; track tech.slug) {
+                @for (tech of category.items; track tech.name) {
                   <li>
                     <volt-card
                       class="flex flex-col items-center gap-2.5 rounded-(--radius-cell) border-0 bg-muted px-1 py-4 text-foreground shadow-none"
                     >
-                      <app-brand-icon [slug]="tech.slug" [size]="28" />
+                      <app-glyph [name]="tech.icon" [size]="24" />
                       <span class="max-w-full truncate text-xs font-medium">{{ tech.name }}</span>
                     </volt-card>
                   </li>
@@ -178,8 +177,9 @@ type Category = 'projects' | 'templates' | 'games';
             <!-- A segmented control: the tabs are equally wide, so one thumb slides behind them. -->
             <volt-tabs-list class="relative flex h-auto w-full rounded-(--radius-cell)">
               <span
+                #thumb
                 aria-hidden="true"
-                class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-[0.75rem] bg-surface shadow-sm transition-transform dark:bg-foreground/15 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-[0.75rem] bg-surface shadow-sm dark:bg-foreground/15"
                 [style.transform]="'translateX(' + tabIndex() * 100 + '%)'"
               ></span>
               @for (tab of tabs(); track tab.id) {
@@ -328,6 +328,7 @@ export class ModalDetails {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly animator = inject(MoveAnimator);
+  private readonly thumb = viewChild<ElementRef<HTMLElement>>('thumb');
 
   constructor() {
     afterNextRender(() => {
@@ -340,12 +341,28 @@ export class ModalDetails {
 
   protected selectTab(id: string | undefined): void {
     if (!id || this.category() === id) return;
+    const thumb = this.thumb()?.nativeElement;
+    const from = thumb?.getBoundingClientRect().left ?? 0;
     this.category.set(id as Category);
-    afterNextRender(() => this.reveal(), { injector: this.injector });
+    afterNextRender(
+      () => {
+        if (thumb) this.slide(thumb, from);
+        this.reveal();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** The thumb is already in its new place (a percentage, so it survives a resize): play the way there. */
+  private slide(thumb: HTMLElement, from: number): void {
+    this.animator.clear(thumb, ['x']);
+    this.animator.animate(thumb, { x: [from - thumb.getBoundingClientRect().left, 0] }, { duration: 300 });
   }
 
   protected imageLoaded(event: Event): void {
-    (event.target as HTMLElement).classList.remove('opacity-0');
+    const image = event.target as HTMLElement;
+    image.classList.remove('opacity-0');
+    this.animator.animate(image, { opacity: [0, 1] }, { duration: 500, easing: 'ease-out' });
   }
 
   /** The details rise into place one after another (a no-op under reduced motion). */

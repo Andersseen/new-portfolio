@@ -18,6 +18,21 @@ import { LmnSparklesIcon } from 'lumen-icons/sparkles';
 import { LmnSquare3Stack3dIcon } from 'lumen-icons/square-3-stack-3d';
 import { LmnSwatchIcon } from 'lumen-icons/swatch';
 import { LmnUsersIcon } from 'lumen-icons/users';
+import { LmnPaintBrushIcon } from 'lumen-icons/paint-brush';
+import { LmnCpuChipIcon } from 'lumen-icons/cpu-chip';
+import { LmnCircleStackIcon } from 'lumen-icons/circle-stack';
+import { LmnGithubIcon } from 'lumen-icons/github';
+import { LmnCog6ToothIcon } from 'lumen-icons/cog-6-tooth';
+import { LmnPackageIcon } from 'lumen-icons/package';
+import { LmnPencilSquareIcon } from 'lumen-icons/pencil-square';
+import { LmnArrowPathIcon } from 'lumen-icons/arrow-path';
+import { LmnArrowsRightLeftIcon } from 'lumen-icons/arrows-right-left';
+import { LmnCodeBracketSquareIcon } from 'lumen-icons/code-bracket-square';
+import { LmnRssIcon } from 'lumen-icons/rss';
+import { LmnServerIcon } from 'lumen-icons/server';
+import { LmnServerStackIcon } from 'lumen-icons/server-stack';
+import { LmnShieldIcon } from 'lumen-icons/shield';
+import { LmnCommandLineIcon } from 'lumen-icons/command-line';
 import { LmnWindowIcon } from 'lumen-icons/window';
 
 export type GlyphName =
@@ -40,6 +55,21 @@ export type GlyphName =
   | 'stack'
   | 'swatch'
   | 'users'
+  | 'brush'
+  | 'chip'
+  | 'database'
+  | 'github'
+  | 'helm'
+  | 'package'
+  | 'pencil'
+  | 'pipeline'
+  | 'proxy'
+  | 'repo'
+  | 'rss'
+  | 'server'
+  | 'servers'
+  | 'shield'
+  | 'terminal'
   | 'window';
 
 /**
@@ -69,6 +99,21 @@ export type GlyphName =
     LmnSquare3Stack3dIcon,
     LmnSwatchIcon,
     LmnUsersIcon,
+    LmnPaintBrushIcon,
+    LmnCpuChipIcon,
+    LmnCircleStackIcon,
+    LmnGithubIcon,
+    LmnCog6ToothIcon,
+    LmnPackageIcon,
+    LmnPencilSquareIcon,
+    LmnArrowPathIcon,
+    LmnArrowsRightLeftIcon,
+    LmnCodeBracketSquareIcon,
+    LmnRssIcon,
+    LmnServerIcon,
+    LmnServerStackIcon,
+    LmnShieldIcon,
+    LmnCommandLineIcon,
     LmnWindowIcon,
   ],
   host: { class: 'flex', 'aria-hidden': 'true' },
@@ -93,6 +138,21 @@ export type GlyphName =
       @case ('stack') { <lmn-square-3-stack-3d [size]="size()" /> }
       @case ('swatch') { <lmn-swatch [size]="size()" /> }
       @case ('users') { <lmn-users [size]="size()" /> }
+      @case ('brush') { <lmn-paint-brush [size]="size()" /> }
+      @case ('chip') { <lmn-cpu-chip [size]="size()" /> }
+      @case ('database') { <lmn-circle-stack [size]="size()" /> }
+      @case ('github') { <lmn-github [size]="size()" /> }
+      @case ('helm') { <lmn-cog-6-tooth [size]="size()" /> }
+      @case ('package') { <lmn-package [size]="size()" /> }
+      @case ('pencil') { <lmn-pencil-square [size]="size()" /> }
+      @case ('pipeline') { <lmn-arrow-path [size]="size()" /> }
+      @case ('proxy') { <lmn-arrows-right-left [size]="size()" /> }
+      @case ('repo') { <lmn-code-bracket-square [size]="size()" /> }
+      @case ('rss') { <lmn-rss [size]="size()" /> }
+      @case ('server') { <lmn-server [size]="size()" /> }
+      @case ('servers') { <lmn-server-stack [size]="size()" /> }
+      @case ('shield') { <lmn-shield [size]="size()" /> }
+      @case ('terminal') { <lmn-command-line [size]="size()" /> }
       @case ('window') { <lmn-window [size]="size()" /> }
     }
   `,

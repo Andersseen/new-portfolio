@@ -21,6 +21,7 @@ import {
   VoltDropdownMenuTrigger,
   VoltNativeButton,
 } from '@voltui/components/quartz';
+import { MoveLoopDirective } from 'angular-movement';
 import { filter } from 'rxjs';
 import { LmnChevronDownIcon } from 'lumen-icons/chevron-down';
 import { LmnGlobeAltIcon } from 'lumen-icons/globe-alt';
@@ -49,6 +50,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
     VoltDropdownMenuSeparator,
     VoltDropdownMenuTrigger,
     VoltNativeButton,
+    MoveLoopDirective,
     LmnChevronDownIcon,
     LmnGlobeAltIcon,
     LmnMoonIcon,
@@ -122,7 +124,8 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
           >
             <lmn-sparkles
               [size]="20"
-              [class]="theme.randomizing() ? 'animate-pulse motion-reduce:animate-none' : ''"
+              [moveLoop]="theme.randomizing() ? 'pulse' : 'none'"
+              [moveDuration]="1000"
             />
           </button>
 

@@ -13,6 +13,8 @@
  * pseudo-element animations; the clip-path reveal here is the foundation.
  */
 
+import type { MoveAnimator } from 'angular-movement';
+
 export type TransitionOrigin = { x: number; y: number };
 
 /**
@@ -62,6 +64,7 @@ function withTimeout(promise: Promise<unknown>, ms: number): Promise<void> {
  * once the transition finishes (or immediately in the fallback path).
  */
 export function runThemeTransition(
+  animator: MoveAnimator,
   update: () => void | Promise<void>,
   origin?: TransitionOrigin | null,
   kind: TransitionKind = 'drop',
@@ -107,16 +110,18 @@ export function runThemeTransition(
   const reveal = transition.ready
     .then(() => {
       if (kind === 'fade') {
-        return document.documentElement.animate(
+        return animator.animate(
+          document.documentElement,
           { opacity: [0, 1] },
           {
             duration: FADE_DURATION_MS,
             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             pseudoElement: '::view-transition-new(root)',
           },
-        ).finished;
+        )?.finished;
       }
-      const animation = document.documentElement.animate(
+      return animator.animate(
+        document.documentElement,
         {
           clipPath: [
             `circle(0px at ${x}px ${y}px)`,
@@ -128,8 +133,7 @@ export function runThemeTransition(
           easing: REVEAL_EASING,
           pseudoElement: "::view-transition-new(root)",
         },
-      );
-      return animation.finished;
+      )?.finished;
     })
     .catch(() => undefined);
 
