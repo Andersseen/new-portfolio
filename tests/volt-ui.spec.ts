@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 async function open(page: Page, id: string) {
   await page.goto("/");
@@ -101,6 +101,8 @@ test.describe("dialogs", () => {
     const card = page.getByTestId("portfolio-card-community");
     for (const delay of [0, 120, 260, 420]) {
       await card.click();
+      // The flight starts when the dialog is rendered, a frame after the click.
+      await expect(page.getByRole("dialog")).toBeAttached();
       await page.waitForTimeout(delay);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const IDS = ["projects", "community", "design", "social", "services", "stack", "articles"];
 const PHONE = { width: 390, height: 844 };

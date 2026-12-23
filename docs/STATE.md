@@ -6,7 +6,7 @@
 > update "In progress", add discoveries to "Known issues". Keep it short —
 > delete stale entries instead of letting them pile up. Update the date below.
 
-**Last updated:** 2026-12-22 · **Branch state:** `feature/volt-ui-polish`
+**Last updated:** 2026-12-22 · **Branch state:** `feature/preview-deploy` — preview deployments for pull requests
 
 ## Status: 🚧 Migration to AnalogJS nearly complete
 
@@ -25,6 +25,14 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 7.x (merge, verify production, rename the repo).
 
 ## Recently completed (last few cycles)
+
+- **Preview deployments (Pre)** (OpenSpec `preview-deployments`) — each pull request that passes
+  validation is deployed to the separate Worker `andriipap-dev-preview`
+  (https://andriipap-dev-preview.andriipap01.workers.dev, one shared URL, `noindex`). It uses the GitHub
+  environment `Preview`, which needs its own `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The
+  Worker has no `ANDERSEND_API_KEY` on purpose: the contact form cannot send from it.
+  Browser tests import `test` from `tests/fixtures.ts`, which answers `/api/articles` locally: waiting for
+  Medium made CI fail. `optimizeDeps.entries` stops a cold Vite server from reloading mid-test.
 
 - **Apple-style visual pass** (OpenSpec `apple-visual-polish`) — a tile is an app's widget and the
   dialog is that app opened: same icon, accent (`portfolio/identity.ts`) and heading face. Tiles show
@@ -466,7 +474,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 ## In progress / next up
 
-- Cloudflare Worker `andriipap-dev` serves `www.andriipap.dev` (apex 301s to www); Vercel is disconnected from Git. Still to do: configure the CI deploy secrets and verify the first CI deployment from `main`.
+- Cloudflare Worker `andriipap-dev` serves `www.andriipap.dev` (apex 301s to www); Vercel is disconnected from Git. CI deploys it from `main`.
 
 - Finish the open `migrate-to-analog` tasks listed in the status section, then merge, verify
   on a Cloudflare Worker preview (CSP, `/ua` redirect, `/api/*`) and rename the repository.
@@ -495,7 +503,7 @@ blocked while the Glossa MCP returns 401), 1.3 (parity baseline), 5.x polish, 6.
 
 - `.env` exists locally with `THEME_API_BASE_URL` (Palette Crafter) — required
   for the theme randomizer. `RESEND_API_KEY` optional (email returns 500 without it).
-- The Worker currently deploys manually; the new GitHub Actions workflow will deploy passing main commits after production secrets are configured. The DNS cutover from Vercel is done (www and apex are Worker custom domains).
+- GitHub Actions deploys passing `main` commits to production and passing pull requests to the preview Worker. The DNS cutover from Vercel is done (www and apex are Worker custom domains).
 
 ## Session log (append newest first, keep ~10 entries, one line each)
 

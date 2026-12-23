@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("CV download", () => {
   test("download link is inside the about drawer", async ({ page }) => {
