@@ -28,6 +28,10 @@ that stands for a technology or a profile MUST have its name written next to it.
 Reordering, theme reveals, the screenshots' fan, the tabs' thumb and content fades MUST be played by
 Angular Movement and MUST be instant under `prefers-reduced-motion`.
 
+#### Scenario: Tabs
+- **WHEN** a tab is selected, any number of times
+- **THEN** the thumb ends behind that tab, and the dialog does not get shorter
+
 #### Scenario: Keyboard press
 - **WHEN** a focused tile is pressed with Enter or Space
 - **THEN** it shows the same press feedback as with a pointer

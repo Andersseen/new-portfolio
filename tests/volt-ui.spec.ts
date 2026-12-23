@@ -11,6 +11,30 @@ async function open(page: Page, id: string) {
 }
 
 test.describe("community tabs", () => {
+  test("the thumb sits behind the active tab, and the dialog keeps its height", async ({ page }) => {
+    const dialog = await open(page, "community");
+    const surface = page.locator("[data-volt-dialog-content]");
+    const thumb = dialog.getByRole("tablist").locator("[data-thumb]");
+    const gap = async (name: string) => {
+      const tab = (await dialog.getByRole("tab", { name }).boundingBox())!;
+      const box = (await thumb.boundingBox())!;
+      return Math.abs(tab.x - box.x) + Math.abs(tab.width - box.width);
+    };
+    await expect(page.getByTestId("modal-body")).toHaveCSS("pointer-events", "auto");
+    await page.waitForTimeout(800); // the details may still be easing the dialog to its height
+    const height = (await surface.boundingBox())!.height;
+
+    // Twice: the first slide must not freeze the thumb for the next one.
+    for (const name of ["Games", "Templates", "Projects", "Games"]) {
+      await dialog.getByRole("tab", { name }).click();
+      await expect.poll(() => gap(name)).toBeLessThan(3);
+      await page.waitForTimeout(500);
+      expect(await gap(name)).toBeLessThan(3);
+      expect(Math.abs((await surface.boundingBox())!.height - height)).toBeLessThan(2);
+    }
+    await expect(dialog.getByRole("tabpanel").getByText("Duel of Factions")).toBeVisible();
+  });
+
   test("arrow keys select the next tab and show only its panel", async ({ page }) => {
     const dialog = await open(page, "community");
     const tabs = dialog.getByRole("tab");

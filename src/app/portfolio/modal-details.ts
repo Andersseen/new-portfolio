@@ -178,9 +178,10 @@ type Category = 'projects' | 'templates' | 'games';
             <volt-tabs-list class="relative flex h-auto w-full rounded-(--radius-cell)">
               <span
                 #thumb
+                data-thumb
                 aria-hidden="true"
-                class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-[0.75rem] bg-surface shadow-sm dark:bg-foreground/15"
-                [style.transform]="'translateX(' + tabIndex() * 100 + '%)'"
+                class="absolute inset-y-1 w-[calc((100%-0.5rem)/3)] rounded-[0.75rem] bg-surface shadow-sm dark:bg-foreground/15"
+                [style.left]="'calc(0.25rem + (100% - 0.5rem) / 3 * ' + tabIndex() + ')'"
               ></span>
               @for (tab of tabs(); track tab.id) {
                 <volt-tabs-trigger
@@ -203,9 +204,11 @@ type Category = 'projects' | 'templates' | 'games';
                       <div class="min-w-0 flex-1">
                         <h3 class="leading-snug font-bold text-foreground">{{ entry.organization }}</h3>
                         <p class="text-xs text-muted-foreground">{{ entry.role }}</p>
-                        <p class="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
-                          {{ entry.description }}
-                        </p>
+                        @if (entry.description) {
+                          <p class="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
+                            {{ entry.description }}
+                          </p>
+                        }
                       </div>
                       <div class="flex shrink-0 items-center gap-1">
                         @if (entry.repoUrl) {
@@ -353,7 +356,10 @@ export class ModalDetails {
     );
   }
 
-  /** The thumb is already in its new place (a percentage, so it survives a resize): play the way there. */
+  /**
+   * The thumb is already in its new place: play the way there. It is placed with `left`, because
+   * Angular Movement owns its transform.
+   */
   private slide(thumb: HTMLElement, from: number): void {
     this.animator.clear(thumb, ['x']);
     this.animator.animate(thumb, { x: [from - thumb.getBoundingClientRect().left, 0] }, { duration: 300 });

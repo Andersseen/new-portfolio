@@ -33,6 +33,7 @@ import { LmnServerIcon } from 'lumen-icons/server';
 import { LmnServerStackIcon } from 'lumen-icons/server-stack';
 import { LmnShieldIcon } from 'lumen-icons/shield';
 import { LmnCommandLineIcon } from 'lumen-icons/command-line';
+import { LmnSquare2StackIcon } from 'lumen-icons/square-2-stack';
 import { LmnWindowIcon } from 'lumen-icons/window';
 
 export type GlyphName =
@@ -56,6 +57,7 @@ export type GlyphName =
   | 'swatch'
   | 'users'
   | 'brush'
+  | 'cards'
   | 'chip'
   | 'database'
   | 'github'
@@ -114,6 +116,7 @@ export type GlyphName =
     LmnServerStackIcon,
     LmnShieldIcon,
     LmnCommandLineIcon,
+    LmnSquare2StackIcon,
     LmnWindowIcon,
   ],
   host: { class: 'flex', 'aria-hidden': 'true' },
@@ -153,6 +156,7 @@ export type GlyphName =
       @case ('servers') { <lmn-server-stack [size]="size()" /> }
       @case ('shield') { <lmn-shield [size]="size()" /> }
       @case ('terminal') { <lmn-command-line [size]="size()" /> }
+      @case ('cards') { <lmn-square-2-stack [size]="size()" /> }
       @case ('window') { <lmn-window [size]="size()" /> }
     }
   `,

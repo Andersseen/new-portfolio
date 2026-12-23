@@ -170,6 +170,8 @@ export class PortfolioModalPanel implements OnDestroy {
   private resizeObserver: ResizeObserver | undefined;
   private fit: AnimationControls | null = null;
   private landed = false;
+  /** The tallest the details have been: a shorter tab must not shrink the dialog. */
+  private tallest = 0;
 
   constructor() {
     afterNextRender(() => {
@@ -187,6 +189,7 @@ export class PortfolioModalPanel implements OnDestroy {
 
   @HostListener('window:resize')
   protected onWindowResize(): void {
+    this.tallest = 0; // the text wraps differently now
     if (this.landed && this.modal.phase() === 'open') this.commit(this.target());
   }
 
@@ -209,7 +212,10 @@ export class PortfolioModalPanel implements OnDestroy {
     inner.style.maxHeight = `${maxHeight}px`;
     inner.style.minHeight = `${minHeight}px`;
 
-    const height = Math.min(Math.max(inner.offsetHeight, minHeight), maxHeight);
+    const content = inner.offsetHeight;
+    // The skeleton does not count: the details may well be shorter.
+    if (this.loaded()) this.tallest = Math.max(this.tallest, content);
+    const height = Math.min(Math.max(content, this.tallest, minHeight), maxHeight);
     return {
       width,
       height,
@@ -223,7 +229,7 @@ export class PortfolioModalPanel implements OnDestroy {
     Object.assign(this.shell.style, px(box), { borderRadius: box.radius });
   }
 
-  /** Follows the content when it changes height (skeleton to details, tabs, wrapping). */
+  /** Follows the content when it grows, and once when the details replace the skeleton. */
   private onContentResize(): void {
     if (!this.landed || this.modal.phase() !== 'open') return;
     const now = this.shell.getBoundingClientRect();

@@ -6,6 +6,12 @@ import palomamoleroImage from "../../assets/projects/palomamolero.webp";
 import soulalegriaImage from "../../assets/projects/soulalegria.webp";
 import mrgdevelopsImage from "../../assets/projects/mrgdevelops.webp";
 
+/** Copy that may not be in Glossa yet: Etyma answers a missing key with the key itself. */
+const optional = (tr: (key: string) => string, key: string): string => {
+  const text = tr(key);
+  return text === key ? "" : text;
+};
+
 export const getPortfolioItems = (
   tr: (key: string) => string,
   articles?: { title: string; description: string; url: string }[],
@@ -173,6 +179,15 @@ export const getPortfolioItems = (
           description: tr("portfolio.community.pokegame.description"),
           repoUrl: "https://github.com/Andersseen/poke_game",
           demoUrl: "https://andersseen-poke-game.vercel.app/",
+          category: "games",
+        },
+        {
+          role: "Creator",
+          organization: "Duel of Factions",
+          icon: "cards",
+          description: optional(tr, "portfolio.community.duelOfFactions.description"),
+          repoUrl: "https://github.com/Andersseen/duel-of-factions",
+          demoUrl: "https://duel-of-factions.andersseen.dev/",
           category: "games",
         },
         // Templates
