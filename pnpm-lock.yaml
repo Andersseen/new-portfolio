@@ -14,9 +14,6 @@ importers:
       '@andersseen/layout':
         specifier: ^0.0.1
         version: 0.0.1
-      '@angular/animations':
-        specifier: ^21.2.0
-        version: 21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))
       '@angular/build':
         specifier: ^21.2.0
         version: 21.2.0(598eaa2de4f001b1826014e3347d92b5)
@@ -75,8 +72,8 @@ importers:
         specifier: ^1.8.0
         version: 1.8.0(b12bb40780ea3b2aaa45cd1684fdc781)
       angular-movement:
-        specifier: ^1.7.0
-        version: 1.7.0(@angular/common@21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))(rxjs@7.8.2))(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))
+        specifier: ^1.8.0
+        version: 1.8.0(@angular/common@21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))(rxjs@7.8.2))(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))
       cobe:
         specifier: ^0.6.5
         version: 0.6.5
@@ -92,9 +89,6 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
-      swapy:
-        specifier: ^1.0.5
-        version: 1.0.5
       tailwindcss:
         specifier: ^4.1.17
         version: 4.1.17
@@ -2516,8 +2510,8 @@ packages:
   ajv@8.18.0:
     resolution: {integrity: sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A==}
 
-  angular-movement@1.7.0:
-    resolution: {integrity: sha512-0T3YdfExhxbzwuq2gnpOxEHwbTG39AiKxNWg2iV4X3Xy12ewxh64QAScYKv+apJEAL6mL/+m6DVBV2kjPH5O7w==}
+  angular-movement@1.8.0:
+    resolution: {integrity: sha512-f+tR8aq7ENF6KObZpfE6emMvXuM3I1yQifsdgBqidaAxlxoMRuJuyo3SivqyXSOjf+/CguBMpiD4sMPFqw9cxg==}
     peerDependencies:
       '@angular/common': ^21.2.0 || ^22.0.0
       '@angular/core': ^21.2.0 || ^22.0.0
@@ -4226,9 +4220,6 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  swapy@1.0.5:
-    resolution: {integrity: sha512-XEzy5HCw7yESb7QajKTBJ+NA/BL0kAKlE7XhSMPZawF740X4ws/5CFtXRsVDQ+EztISC759a9+DJM9mxjz4hXg==}
-
   symbol-tree@3.2.4:
     resolution: {integrity: sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==}
 
@@ -4965,6 +4956,7 @@ snapshots:
     dependencies:
       '@angular/core': 21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1)
       tslib: 2.8.1
+    optional: true
 
   '@angular/build@21.2.0(598eaa2de4f001b1826014e3347d92b5)':
     dependencies:
@@ -6638,7 +6630,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  angular-movement@1.7.0(@angular/common@21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))(rxjs@7.8.2))(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1)):
+  angular-movement@1.8.0(@angular/common@21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))(rxjs@7.8.2))(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1)):
     dependencies:
       '@angular/common': 21.2.0(@angular/core@21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1))(rxjs@7.8.2)
       '@angular/core': 21.2.0(@angular/compiler@21.2.0)(rxjs@7.8.2)(zone.js@0.16.1)
@@ -8485,8 +8477,6 @@ snapshots:
   supports-color@10.2.2: {}
 
   supports-preserve-symlinks-flag@1.0.0: {}
-
-  swapy@1.0.5: {}
 
   symbol-tree@3.2.4: {}
 

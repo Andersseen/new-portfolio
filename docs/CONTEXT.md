@@ -25,7 +25,7 @@ ecosystem — all inside a single-page **interactive bento grid**.
 1. **Impress on first load** — smooth shared-element modal transitions,
    drag-and-drop grid reordering, dynamic theme randomization. Interactions
    must feel polished; janky animation is worse than no animation.
-2. **Performance** — the three locale pages are prerendered; heavy libs (Swapy, cobe) are
+2. **Performance** — the three locale pages are prerendered; heavy libs (cobe) are
    dynamically imported; server endpoints only where needed.
 3. **Accessibility** — cards and modals are keyboard-operable with focus
    management and ARIA. Every new interactive element must keep this bar.
@@ -54,7 +54,7 @@ ecosystem — all inside a single-page **interactive bento grid**.
 
 An Analog page renders a bento `PortfolioGrid` whose items come from
 `src/app/data/portfolio.ts`, translated through Etyma (catalogs in Glossa). On
-desktop the grid is drag-reorderable (Swapy) with the order persisted in IndexedDB.
+desktop the grid is drag-reorderable (Angular Movement) with the order persisted in IndexedDB.
 Activating a card opens a modal that is the card itself expanding (Angular Movement
 animating the shell between the card rect and the dialog rect), driven by a signal
 state machine in `ModalService`. Theming is Volt UI's CSS variables, which a

@@ -127,10 +127,9 @@ const px = (box: Box) => ({
       </div>
 
       <div
+        #body
         data-testid="modal-body"
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 sm:px-8 sm:pb-8"
-        [style.opacity]="fading() ? 0 : 1"
-        [style.transition]="'opacity ' + contentFade + 'ms ease'"
         [style.pointer-events]="modal.phase() === 'open' ? 'auto' : 'none'"
         (scroll)="onScroll($event)"
       >
@@ -156,12 +155,9 @@ export class PortfolioModalPanel implements OnDestroy {
   protected readonly dialog = inject(VoltDialogRef);
   protected readonly i18n = injectAppI18n();
   protected readonly loaded = signal(false);
-  protected readonly contentFade = CONTENT_FADE;
   protected readonly identity = computed(() => IDENTITY[this.item().type]);
   /** The header is told apart from the body only once something has scrolled under it. */
   protected readonly scrolled = signal(false);
-  /** Flying home, the body fades so the surface can become the card. Dropped, it stays whole. */
-  protected readonly fading = signal(false);
   protected readonly drag = new SheetDrag({
     enabled: () => this.modal.phase() === 'open' && isPhone(),
     dismiss: () => this.dialog.close(),
@@ -170,9 +166,12 @@ export class PortfolioModalPanel implements OnDestroy {
   private readonly animator = inject(MoveAnimator);
   private readonly shell = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly inner = viewChild.required<ElementRef<HTMLElement>>('inner');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private resizeObserver: ResizeObserver | undefined;
   private fit: AnimationControls | null = null;
   private landed = false;
+  /** The tallest the details have been: a shorter tab must not shrink the dialog. */
+  private tallest = 0;
 
   constructor() {
     afterNextRender(() => {
@@ -190,6 +189,7 @@ export class PortfolioModalPanel implements OnDestroy {
 
   @HostListener('window:resize')
   protected onWindowResize(): void {
+    this.tallest = 0; // the text wraps differently now
     if (this.landed && this.modal.phase() === 'open') this.commit(this.target());
   }
 
@@ -212,7 +212,10 @@ export class PortfolioModalPanel implements OnDestroy {
     inner.style.maxHeight = `${maxHeight}px`;
     inner.style.minHeight = `${minHeight}px`;
 
-    const height = Math.min(Math.max(inner.offsetHeight, minHeight), maxHeight);
+    const content = inner.offsetHeight;
+    // The skeleton does not count: the details may well be shorter.
+    if (this.loaded()) this.tallest = Math.max(this.tallest, content);
+    const height = Math.min(Math.max(content, this.tallest, minHeight), maxHeight);
     return {
       width,
       height,
@@ -226,7 +229,7 @@ export class PortfolioModalPanel implements OnDestroy {
     Object.assign(this.shell.style, px(box), { borderRadius: box.radius });
   }
 
-  /** Follows the content when it changes height (skeleton to details, tabs, wrapping). */
+  /** Follows the content when it grows, and once when the details replace the skeleton. */
   private onContentResize(): void {
     if (!this.landed || this.modal.phase() !== 'open') return;
     const now = this.shell.getBoundingClientRect();
@@ -281,7 +284,8 @@ export class PortfolioModalPanel implements OnDestroy {
     const opener = this.modal.opener();
     const to = opener?.isConnected ? opener.getBoundingClientRect() : this.modal.rect();
     this.modal.startExiting();
-    this.fading.set(true);
+    // Flying home, the body fades so the surface can become the card. Dropped, it stays whole.
+    this.animator.animate(this.body(), { opacity: 0 }, { duration: CONTENT_FADE, easing: 'ease' });
     this.drag.release(); // `here` includes the offset of a sheet that was still springing back
     this.fit?.cancel();
     if (!to) return;

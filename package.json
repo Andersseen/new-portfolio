@@ -20,7 +20,6 @@
   "dependencies": {
     "@analogjs/router": "2.8.1",
     "@andersseen/layout": "^0.0.1",
-    "@angular/animations": "^21.2.0",
     "@angular/build": "^21.2.0",
     "@angular/cdk": "^21.2.14",
     "@angular/common": "^21.2.0",
@@ -40,13 +39,12 @@
     "@quartz-headless/primitives": "^0.19.0",
     "@tailwindcss/vite": "^4.1.17",
     "@voltui/components": "^1.8.0",
-    "angular-movement": "^1.7.0",
+    "angular-movement": "^1.8.0",
     "cobe": "^0.6.5",
     "h3": "^1.15.4",
     "idb": "^7.1.1",
     "lumen-icons": "^0.3.1",
     "rxjs": "^7.8.2",
-    "swapy": "^1.0.5",
     "tailwindcss": "^4.1.17",
     "tslib": "^2.8.1",
     "typescript": "^5.9.3"

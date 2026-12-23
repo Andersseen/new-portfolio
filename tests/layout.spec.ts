@@ -31,7 +31,7 @@ test.describe("@andersseen/layout integration", () => {
       rowGap: "24px",
     });
 
-    const firstSlot = page.locator("#portfolio-grid > [data-swapy-slot]").first();
+    const firstSlot = page.locator("#portfolio-grid > [data-tile]").first();
     await expect(firstSlot).toHaveAttribute("and-layout", "span@md:2");
     await expect
       .poll(() =>
@@ -63,7 +63,7 @@ test.describe("@andersseen/layout integration", () => {
       rowGap: "16px",
     });
 
-    const firstSlot = page.locator("#portfolio-grid > [data-swapy-slot]").first();
+    const firstSlot = page.locator("#portfolio-grid > [data-tile]").first();
     await expect
       .poll(() =>
         firstSlot.evaluate((element) => getComputedStyle(element).gridColumnEnd),

@@ -1,5 +1,10 @@
 # Prompt: fluid-motion gaps for the next Angular Movement minor
 
+> **Mostly delivered in 1.8.0** (designer springs, `moveDrag` release velocity and threshold, target-only
+> `animate()`, keyboard press, `reducedMotion: 'fade'`), which the portfolio uses. Seen since then:
+> `moveDrag` has no drag handle and no way to tell it that its host's layout moved mid-drag, so the
+> sheet (`ui/sheet-drag.ts`) and the grid's `[data-tile-shift]` wrapper are still hand-written.
+
 Paste everything below the line into a session opened in the `angular-movement` repository.
 
 ---

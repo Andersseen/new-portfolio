@@ -35,7 +35,7 @@ site doubles as their real-world test bed.
 | Library                                                              | Used for                               |
 | -------------------------------------------------------------------- | -------------------------------------- |
 | [Volt UI](https://voltui.dev) (`@voltui/components`)                 | UI components and theme tokens         |
-| [Angular Movement](https://www.npmjs.com/package/angular-movement)   | Card-to-modal and drawer motion        |
+| [Angular Movement](https://www.npmjs.com/package/angular-movement)   | Card-to-modal flight, drag to reorder  |
 | [Lumen Icons](https://www.npmjs.com/package/lumen-icons)             | Icons (per-icon subpath imports)       |
 | [Etyma](https://www.npmjs.com/package/@etyma/core) + Glossa          | Typed i18n with remote catalogs        |
 | [Andersend](https://github.com/Andersseen/andersend)                 | Transactional email for the contact form |
@@ -58,7 +58,6 @@ site doubles as their real-world test bed.
 - **Framework:** [AnalogJS](https://analogjs.org) 2.8 + Angular 21.2 (standalone, zoneless, signals, SSR, prerendering), Vite 8
 - **Server:** Nitro (`cloudflare_module` preset) on Cloudflare Workers with static assets; API routes in `src/server/routes/api/`
 - **Styling:** Tailwind CSS v4 on Volt's CSS variables — no `tailwind.config.js`
-- **Drag & reorder:** [Swapy](https://swapy.framer.wiki/)
 - **Quality:** TypeScript strict, Vitest, Playwright, [OpenSpec](openspec/) for spec-driven changes
 
 ## 🚀 Getting started

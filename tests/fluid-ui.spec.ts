@@ -165,13 +165,13 @@ test.describe("tiles", () => {
         );
         await page.reload();
         await expect
-          .poll(() => page.locator("[data-swapy-slot]").evaluateAll((els) => els.map((el) => el.getAttribute("data-swapy-slot"))))
+          .poll(() => page.locator("[data-tile]").evaluateAll((els) => els.map((el) => el.getAttribute("data-tile"))))
           .toEqual(order);
         for (const width of [768, 1024, 1280]) {
           await page.setViewportSize({ width, height: 900 });
           const bad = await page.locator("#portfolio-grid button > volt-card").evaluateAll((cards) =>
             cards.flatMap((card) => {
-              const id = card.closest("[data-swapy-item]")!.getAttribute("data-swapy-item");
+              const id = card.closest("[data-tile]")!.getAttribute("data-tile");
               const box = card.getBoundingClientRect();
               const header = card.firstElementChild!.getBoundingClientRect();
               // The screenshots are out of the flow on purpose.

@@ -30,15 +30,13 @@ import { LmnCheckIcon } from 'lumen-icons/check';
 import { LmnCheckCircleIcon } from 'lumen-icons/check-circle';
 import { LmnEnvelopeIcon } from 'lumen-icons/envelope';
 import { LmnExclamationCircleIcon } from 'lumen-icons/exclamation-circle';
-import { LmnGithubIcon } from 'lumen-icons/github';
 import { LmnPaperAirplaneIcon } from 'lumen-icons/paper-airplane';
-import { LmnRssIcon } from 'lumen-icons/rss';
 import { LmnUserIcon } from 'lumen-icons/user';
 
 import type { SocialLink } from '../data/portfolio.types';
 import { injectAppI18n } from '../i18n/inject';
 import { ThemeService } from '../theme/theme.service';
-import { BrandIcon } from '../ui/brand-icon';
+import { Glyph } from '../ui/glyph';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
@@ -51,7 +49,7 @@ interface Globe {
   selector: 'app-social-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BrandIcon,
+    Glyph,
     FormsModule,
     VoltAlert,
     VoltAlertDescription,
@@ -67,9 +65,7 @@ interface Globe {
     LmnCheckCircleIcon,
     LmnEnvelopeIcon,
     LmnExclamationCircleIcon,
-    LmnGithubIcon,
     LmnPaperAirplaneIcon,
-    LmnRssIcon,
     LmnUserIcon,
   ],
   template: `
@@ -101,19 +97,7 @@ interface Globe {
                 rel="noopener noreferrer"
                 class="group min-h-12 w-full justify-start gap-2.5 rounded-(--radius-cell) bg-muted hover:bg-foreground/12 px-3.5 text-foreground"
               >
-                <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
-                  @switch (link.icon) {
-                    @case ('github') {
-                      <lmn-github [size]="20" />
-                    }
-                    @case ('blog') {
-                      <lmn-rss [size]="20" />
-                    }
-                    @default {
-                      <app-brand-icon [slug]="link.icon" [mono]="true" />
-                    }
-                  }
-                </span>
+                <app-glyph [name]="link.icon" class="shrink-0" />
                 <span class="min-w-0 flex-1 truncate text-left">{{ link.label }}</span>
                 <lmn-arrow-up-right
                   [size]="14"

@@ -44,7 +44,8 @@ consistent.
 - Radii: `rounded-(--radius-tile)`, `-(--radius-cell)`, `-(--radius-icon)`, nested in that order.
   Write them in this form: Volt's class merge recognises it and drops its own radius.
 - Inside a tile use container variants (`@xl:`), never viewport ones: a tile can be in any slot.
-- Third-party logos go through `app-brand-icon`, or near-black ones vanish in dark mode. Icons named
+- Every icon is Lumen's; no icon CDNs. Lumen has no brand marks except GitHub, so a technology or a
+  profile gets a glyph for what it is, always next to its written name. Icons named
   in data go through `app-glyph`.
 - Tighten tracking only on Outfit at `text-3xl` and up; smaller, its word spaces close.
 - Fonts: Inter (`font-sans`), Outfit (`font-heading`) via @fontsource in `styles.css`.
